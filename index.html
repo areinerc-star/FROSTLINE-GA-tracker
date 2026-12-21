@@ -104,9 +104,12 @@
   .chip.red { background: var(--red-bg); border-color: var(--red); color: var(--red); } .chip.red b { color: var(--red); }
   .chip.orange { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); } .chip.orange b { color: var(--orange); }
   .chip svg { width: 12px; height: 12px; }
-  .card-note { display: flex; gap: 0.4rem; align-items: flex-start; font-size: 0.86rem; font-weight: 700; line-height: 1.4; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); padding: 0.4rem 0.55rem; }
-  .note-flag { flex: 0 0 12px; width: 12px; height: 12px; margin-top: 0.25rem; }
-  .note-text { white-space: pre-wrap; word-break: break-word; }
+  .card-note { border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--card); padding: 0.6rem 0.75rem 0.65rem; }
+  .note-head { display: flex; align-items: center; gap: 0.4rem; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; margin-bottom: 0.3rem; }
+  .note-flag { flex: 0 0 13px; width: 13px; height: 13px; }
+  .note-list { margin: 0; padding-left: 1.1rem; font-size: 0.95rem; line-height: 1.45; font-weight: 700; }
+  .note-list li { margin: 0.12rem 0; padding-left: 0.1rem; word-break: break-word; }
+  .note-text { margin: 0; font-size: 0.95rem; line-height: 1.45; font-weight: 700; white-space: pre-wrap; word-break: break-word; }
   .card-items { display: flex; flex-direction: column; gap: 0.15rem; }
   .card-item { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; font-size: 0.95rem; border-bottom: 1px dotted var(--line); padding-bottom: 0.15rem; }
   .card-item .ci-size { min-width: 2.2rem; text-align: right; color: var(--soft); }
@@ -131,9 +134,12 @@
   .it-thumb.none svg path { fill: var(--ink); }
   .it-info { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
   .it-name { font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: 1.3rem; line-height: 1.05; word-break: break-word; }
+  .it-cloth { align-self: flex-start; display: inline-flex; gap: 0.35rem; align-items: baseline; font-size: 0.82rem; color: var(--soft); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem; margin-top: 0.15rem; }
+  .it-cloth b { font-family: "Antonio", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; color: var(--ink); }
+  .ci-cloth { color: var(--stone); font-size: 0.8rem; }
   .it-qty { font-size: 0.95rem; color: var(--soft); }
   .it-qty b { color: var(--ink); font-size: 1.15rem; }
-  .item-thumb-wrap { position: relative; width: 84px; height: 58px; }
+  .item-thumb-wrap { position: relative; width: 84px; height: 100%; min-height: 92px; grid-area: thumb; }
   .item-thumb { width: 100%; height: 100%; padding: 0; border: 1.5px dashed #BDBDB5; border-radius: 6px; background: var(--bg); color: var(--stone); cursor: pointer; overflow: hidden; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; }
   .item-thumb:hover { border-color: var(--ink); color: var(--ink); }
   .item-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
@@ -166,7 +172,8 @@
   .field-row .field { flex: 1; min-width: 0; }
   .help { font-size: 0.8rem; color: var(--stone); margin-top: 0.25rem; }
   .items-list { display: flex; flex-direction: column; gap: 0.45rem; }
-  .item-row { display: grid; grid-template-columns: 84px 1fr 76px 44px; gap: 0.4rem; align-items: center; }
+  .item-row { display: grid; grid-template-columns: 84px 1fr 76px 44px; grid-template-areas: "thumb name qty rm" "thumb cloth cloth cloth"; gap: 0.4rem; align-items: center; }
+  .item-row .item-name { grid-area: name; } .item-row .item-qty { grid-area: qty; } .item-row .item-remove { grid-area: rm; } .item-row .item-cloth { grid-area: cloth; }
   .item-row input { min-width: 0; }
   .item-remove { min-height: 44px; background: var(--bg); color: var(--soft); border: 1px solid #CFCFC8; border-radius: 6px; cursor: pointer; font-weight: 700; }
   .item-remove:hover { color: var(--red); border-color: var(--red); }
@@ -283,6 +290,7 @@
       <div class="legacy-breakdown" id="legacyBreakdown" style="display:none;"></div>
       <div class="items-list" id="itemsList"></div>
       <button type="button" class="btn-add-item" id="addItemBtn">+ Add item</button>
+      <datalist id="clothList"><option value="Dri-Fit"><option value="Microfiber"><option value="Polyester"><option value="Cotton"><option value="Mesh"><option value="Lycra"><option value="Spandex"><option value="Pique"><option value="Jersey"><option value="Nylon"></datalist>
       <div class="help">Tap the box at the left of a row to add that item's image. Each image shows in full on the card.</div>
     </div>
 
@@ -293,7 +301,7 @@
 
     <div class="field">
       <label class="display" for="fNotes">Notes / flag</label>
-      <textarea id="fNotes" placeholder="Anything the artist needs to know"></textarea>
+      <textarea id="fNotes" placeholder="One note per line — each line shows as a bullet on the card"></textarea>
     </div>
 
     <div class="drawer-actions">
@@ -487,6 +495,15 @@
     return 'Open design file';
   }
 
+  function noteHtml(text) {
+    const lines = String(text || '').split(/\r?\n/).map(l => l.trim().replace(/^(?:[-•*·]+|\d+[.)])\s*/, '')).filter(Boolean);
+    if (!lines.length) return '';
+    const body = lines.length === 1
+      ? `<p class="note-text">${escapeHtml(lines[0])}</p>`
+      : `<ul class="note-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`;
+    return `<div class="card-note"><div class="note-head">${ICON_FLAG}Notes</div>${body}</div>`;
+  }
+
   function chip(label, dateStr, days, hot, cls) {
     if (!dateStr) return '';
     const c = hot ? cls : '';
@@ -502,13 +519,13 @@
     card.tabIndex = 0;
     card.setAttribute('aria-label', `Edit ${o.client}`);
 
-    const items = Array.isArray(o.items) ? o.items.filter(i => i && (i.name || i.qty || i.thumb)) : [];
+    const items = Array.isArray(o.items) ? o.items.filter(i => i && (i.name || i.qty || i.thumb || i.cloth)) : [];
     const tiled = items.some(i => i.thumb);
     const total = items.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0);
     const totalHtml = total ? `<div class="card-total">Total ${total} pcs</div>` : '';
     let itemsHtml = '';
     if (items.length && !tiled) {
-      itemsHtml = '<div class="card-items">' + items.map(i => `<div class="card-item"><span>${escapeHtml(i.name || '—')}</span><span class="ci-qty">${escapeHtml(String(i.qty || ''))}</span></div>`).join('') + '</div>' + totalHtml;
+      itemsHtml = '<div class="card-items">' + items.map(i => `<div class="card-item"><span>${escapeHtml(i.name || '—')}${i.cloth ? `<span class="ci-cloth"> · ${escapeHtml(i.cloth)}</span>` : ''}</span><span class="ci-qty">${escapeHtml(String(i.qty || ''))}</span></div>`).join('') + '</div>' + totalHtml;
     } else if (items.length && tiled) itemsHtml = totalHtml;
     else if (o.breakdown) itemsHtml = `<div class="card-breakdown">${escapeHtml(o.breakdown)}</div>`;
 
@@ -523,7 +540,7 @@
       top = `<div class="card-top">${tags}${del}</div><div class="item-tiles">` + items.map(i => {
         const img = i.thumb ? `<div class="it-thumb"><img src="${escapeHtml(i.thumb)}" alt="${escapeHtml(i.name || 'Item')} design" loading="lazy" draggable="false"></div>` : `<div class="it-thumb none">${ICON_MARK}</div>`;
         const qty = i.qty ? `<span class="it-qty"><b>${escapeHtml(String(i.qty))}</b> pcs</span>` : '';
-        return `<div class="item-tile">${img}<div class="it-info"><span class="it-name">${escapeHtml(i.name || 'Item')}</span>${qty}</div></div>`;
+        return `<div class="item-tile">${img}<div class="it-info"><span class="it-name">${escapeHtml(i.name || 'Item')}</span>${qty}${i.cloth ? `<span class="it-cloth"><b>Cloth</b>${escapeHtml(i.cloth)}</span>` : ''}</div></div>`;
       }).join('') + '</div>';
     } else if (o.thumb) top = `<div class="thumb"><img src="${escapeHtml(o.thumb)}" alt="${escapeHtml(o.client)} design" loading="lazy" draggable="false">${tags}${del}</div>`;
     else top = `<div class="thumb empty">${ICON_MARK}${tags}${del}</div>`;
@@ -536,7 +553,7 @@
       <div class="card-body">
         <h3 class="card-title display">${escapeHtml(o.client || 'Untitled')}</h3>
         ${dates ? `<div class="dates">${dates}</div>` : ''}
-        ${o.notes ? `<div class="card-note">${ICON_FLAG}<span class="note-text">${escapeHtml(o.notes)}</span></div>` : ''}
+        ${noteHtml(o.notes)}
         ${itemsHtml}
         ${linkHtml}
         <div class="card-foot">
@@ -610,9 +627,10 @@
   function addItemRow(item) {
     const row = document.createElement('div');
     row.className = 'item-row';
-    row.innerHTML = `<div class="item-thumb-wrap"><button type="button" class="item-thumb"></button><button type="button" class="item-thumb-x" aria-label="Remove item image" hidden>✕</button></div><input type="text" class="item-name" placeholder="Item (e.g. Singlet)" aria-label="Item name"><input type="number" class="item-qty" min="0" inputmode="numeric" placeholder="Qty" aria-label="Quantity"><button type="button" class="item-remove" aria-label="Remove item">✕</button><input type="file" class="item-file" accept="image/*" hidden>`;
+    row.innerHTML = `<div class="item-thumb-wrap"><button type="button" class="item-thumb"></button><button type="button" class="item-thumb-x" aria-label="Remove item image" hidden>✕</button></div><input type="text" class="item-name" placeholder="Item (e.g. Singlet)" aria-label="Item name"><input type="number" class="item-qty" min="0" inputmode="numeric" placeholder="Qty" aria-label="Quantity"><button type="button" class="item-remove" aria-label="Remove item">✕</button><input type="text" class="item-cloth" list="clothList" placeholder="Cloth type (e.g. Dri-Fit)" aria-label="Cloth type"><input type="file" class="item-file" accept="image/*" hidden>`;
     row.querySelector('.item-name').value = (item && item.name) || '';
     row.querySelector('.item-qty').value = (item && item.qty) || '';
+    row.querySelector('.item-cloth').value = (item && item.cloth) || '';
     row._thumb = (item && item.thumb) || '';
     renderRowThumb(row);
     const file = row.querySelector('.item-file');
@@ -632,8 +650,9 @@
     return Array.from(itemsList.querySelectorAll('.item-row')).map(r => ({
       name: r.querySelector('.item-name').value.trim(),
       qty: r.querySelector('.item-qty').value.trim(),
+      cloth: r.querySelector('.item-cloth').value.trim(),
       thumb: r._thumb || ''
-    })).filter(i => i.name || i.qty || i.thumb);
+    })).filter(i => i.name || i.qty || i.thumb || i.cloth);
   }
   $('addItemBtn').addEventListener('click', () => { addItemRow(); itemsList.lastElementChild.querySelector('.item-name').focus(); });
 
