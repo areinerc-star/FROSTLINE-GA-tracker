@@ -4,281 +4,183 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FROSTLINE — Line Up List</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Cpath d='M18 26 L50 50 L82 26' stroke='%23fff' stroke-width='10' stroke-linecap='square' fill='none'/%3E%3Cpath d='M18 54 L50 78 L82 54' stroke='%23fff' stroke-width='10' stroke-linecap='square' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 177 228'%3E%3Crect x='-20' y='-20' width='400' height='400' fill='%23fff'/%3E%3Cpath d='M0.0 146.0 L0.0 165.8 L1.2 167.8 L75.5 217.8 L88.0 227.8 L176.8 167.8 L176.2 145.0 L88.2 204.0 L1.5 145.0Z M0.0 55.0 L1.0 116.5 L88.2 176.8 L176.8 116.8 L176.2 55.0 L158.0 67.2 L158.0 105.5 L88.2 153.0 L19.8 106.5 L19.8 67.2Z M88.0 0.0 L79.0 9.2 L78.5 46.0 L46.5 24.0 L45.0 24.2 L45.0 44.5 L79.0 70.2 L79.0 103.5 L77.2 104.0 L46.5 82.0 L45.0 82.2 L45.0 101.5 L88.5 133.8 L131.8 102.5 L131.8 82.2 L130.2 82.0 L113.5 95.0 L98.8 103.5 L98.8 69.2 L131.8 45.5 L131.8 24.2 L99.2 46.0 L98.8 10.2Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400..700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #000000; --bg-raised: #121212; --ink: #FFFFFF; --ink-soft: #B7B7B7;
-    --line: rgba(255,255,255,0.24); --line-strong: #FFFFFF; --stone: #7C7C7C;
-    --invert-bg: #FFFFFF; --invert-ink: #000000;
+    --bg: #FFFFFF; --panel: #F4F4F1; --card: #FFFFFF; --ink: #0B0B0B; --soft: #555552; --stone: #77776F;
+    --line: #E3E3DE; --line-strong: #0B0B0B;
+    --red: #B3261E; --red-bg: #FDEBEA; --red-line: #F0B4B0;
+    --orange: #9A4A06; --orange-bg: #FFF0DC; --orange-line: #F3C48C;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      --bg: #FFFFFF; --bg-raised: #F1F1F1; --ink: #000000; --ink-soft: #4B4B4B;
-      --line: rgba(0,0,0,0.24); --line-strong: #000000; --stone: #6E6E6E;
-      --invert-bg: #000000; --invert-ink: #FFFFFF;
-    }
-  }
-  :root[data-theme="light"] {
-    --bg: #FFFFFF; --bg-raised: #F1F1F1; --ink: #000000; --ink-soft: #4B4B4B;
-    --line: rgba(0,0,0,0.24); --line-strong: #000000; --stone: #6E6E6E;
-    --invert-bg: #000000; --invert-ink: #FFFFFF;
-  }
-  :root[data-theme="dark"] {
-    --bg: #000000; --bg-raised: #121212; --ink: #FFFFFF; --ink-soft: #B7B7B7;
-    --line: rgba(255,255,255,0.24); --line-strong: #FFFFFF; --stone: #7C7C7C;
-    --invert-bg: #FFFFFF; --invert-ink: #000000;
-  }
-
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: var(--bg); }
-  body { color: var(--ink); font-family: "Times New Roman", Georgia, Times, serif; min-height: 100vh; }
-  .display { font-family: "Antonio", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+  body { color: var(--ink); font-family: "Times New Roman", Georgia, Times, serif; font-size: 16px; line-height: 1.45; min-height: 100vh; }
+  .display { font-family: "Antonio", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
   a { color: inherit; }
   button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  .banner { display: none; padding: 0.55rem 1.75rem; background: var(--bg-raised); border-bottom: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-soft); text-align: center; }
+  .banner { display: none; padding: 0.55rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 0.85rem; color: var(--soft); text-align: center; }
   .banner.show { display: block; }
-  .banner.warn { color: #FFB4B4; }
+  .banner.warn { background: var(--red-bg); color: var(--red); }
 
-  .masthead { max-width: 1220px; margin: 0 auto; padding: 2.2rem 1.75rem 1rem; border-bottom: 3px solid var(--line-strong); }
-  .masthead-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.2rem; flex-wrap: wrap; }
-  .brand-title { font-size: clamp(2.2rem, 5.5vw, 3.4rem); line-height: 0.85; margin: 0; }
-  .brand-sub { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.92rem; max-width: 42ch; }
-  .stats { display: flex; gap: 1.2rem; flex-wrap: wrap; }
-  .stat { text-align: right; min-width: 54px; }
-  .stat .num { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 1.7rem; line-height: 1; display: block; }
-  .stat .lbl { font-size: 0.6rem; letter-spacing: 0.02em; color: var(--stone); text-transform: uppercase; font-family: "Antonio", sans-serif; }
+  /* ---------- top bar ---------- */
+  .topbar { border-bottom: 1px solid var(--line); background: var(--bg); }
+  .topbar-inner { max-width: 1560px; margin: 0 auto; padding: 1.1rem 1.5rem; display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; }
+  .brand-mark { height: 46px; width: auto; flex: none; }
+  .brand-mark path { fill: var(--ink); }
+  .brand-name { font-size: 1.9rem; letter-spacing: 0.06em; line-height: 1; margin: 0; }
+  .brand-name small { display: block; font-size: 0.7rem; letter-spacing: 0.22em; color: var(--stone); margin-top: 0.25rem; }
+  .kpis { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .kpi { border: 1px solid var(--line); background: var(--card); padding: 0.4rem 0.8rem; min-width: 96px; }
+  .kpi .num { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1; display: block; }
+  .kpi .lbl { font-family: "Antonio", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.68rem; color: var(--stone); }
+  .kpi.red { background: var(--red-bg); border-color: var(--red-line); } .kpi.red .num { color: var(--red); }
+  .kpi.orange { background: var(--orange-bg); border-color: var(--orange-line); } .kpi.orange .num { color: var(--orange); }
 
-  .connected { max-width: 1220px; margin: 0 auto; padding: 0.7rem 1.75rem 0; display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.76rem; color: var(--stone); }
-  .connected a { text-decoration: underline; }
-
-  .toolbar { max-width: 1220px; margin: 0 auto; padding: 1.1rem 1.75rem; display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); }
-  .search, select.filter { padding: 0.55rem 0.75rem; background: var(--bg-raised); border: 1px solid var(--line); color: var(--ink); font-family: "Times New Roman", Georgia, serif; font-size: 0.92rem; }
-  .search { flex: 1 1 200px; min-width: 160px; }
-  .search:focus, select.filter:focus { outline: 2px solid var(--line-strong); outline-offset: 1px; }
-  .btn-add { margin-left: auto; padding: 0.6rem 1.3rem; background: var(--ink); color: var(--bg); border: none; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.85rem; cursor: pointer; }
+  /* ---------- toolbar ---------- */
+  .toolbar { max-width: 1560px; margin: 0 auto; padding: 0.9rem 1.5rem 0.3rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+  .search, select.filter { min-height: 44px; padding: 0.5rem 0.8rem; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-family: inherit; font-size: 0.95rem; border-radius: 6px; }
+  .search { flex: 1 1 220px; min-width: 160px; }
+  .check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.92rem; min-height: 44px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--ink); }
+  .btn-add { margin-left: auto; min-height: 44px; padding: 0.5rem 1.3rem; background: var(--ink); color: #fff; border: none; border-radius: 6px; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.9rem; cursor: pointer; transition: opacity 0.18s var(--ease); }
   .btn-add:hover { opacity: 0.85; }
-  .btn-add:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
   .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
+  .legend { max-width: 1560px; margin: 0 auto; padding: 0.2rem 1.5rem 0.9rem; display: flex; gap: 1.1rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--soft); align-items: center; }
+  .legend .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 0.4rem; vertical-align: -1px; }
+  .legend .dot.red { background: var(--red-bg); border: 2px solid var(--red); }
+  .legend .dot.orange { background: var(--orange-bg); border: 2px solid var(--orange); }
+  .legend a { color: var(--stone); }
 
-  .board {
-    max-width: 1220px; margin: 0 auto; padding: 1.6rem 1.75rem 3rem;
-    display: flex; flex-direction: column; gap: 1.8rem;
-  }
-  .status-cluster {
-    width: 100%;
-    display: flex; flex-direction: column;
-  }
-  .cluster-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
-    padding: 0.5rem 0.15rem 0.6rem; margin-bottom: 0.7rem;
-    border-bottom: 2px solid var(--line-strong);
-    cursor: pointer; user-select: none;
-  }
-  .cluster-header .cl-name { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 0.4rem; }
-  .cluster-header .cl-chevron { width: 9px; height: 9px; transition: transform 0.2s cubic-bezier(0.16,1,0.3,1); flex-shrink: 0; }
-  .cluster-header .cl-chevron path { stroke: currentColor; }
-  .status-cluster.collapsed .cl-chevron { transform: rotate(-90deg); }
-  .cluster-header .cl-count { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 0.78rem; color: var(--stone); border: 1px solid var(--line); padding: 0.05rem 0.4rem; }
-  .cluster-cards {
-    column-width: 290px; column-gap: 0.9rem; min-height: 40px;
-  }
-  .status-cluster.collapsed .cluster-cards { display: none; }
-  .cluster-empty { font-size: 0.74rem; color: var(--stone); padding: 0.6rem 0.2rem; border: 1px dashed var(--line); text-align: center; }
+  /* ---------- board ---------- */
+  .board { max-width: 1560px; margin: 0 auto; padding: 0.4rem 1.5rem 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(248px, 1fr)); gap: 1rem; align-items: start; }
+  .col { background: var(--panel); border-radius: 10px; padding: 0.7rem; border: 2px solid transparent; transition: border-color 0.18s var(--ease), background 0.18s var(--ease); min-width: 0; }
+  .col.drop-over { border-color: var(--ink); background: #ECECE7; }
+  .col-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0 0.25rem; background: none; border: none; cursor: pointer; color: var(--ink); text-align: left; }
+  .col-name { font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; display: flex; align-items: center; gap: 0.45rem; }
+  .chev { width: 11px; height: 11px; transition: transform 0.2s var(--ease); }
+  .chev path { stroke: currentColor; }
+  .col.collapsed .chev { transform: rotate(-90deg); }
+  .col-count { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 0.82rem; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.55rem; }
+  .col-cards { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.4rem; min-height: 56px; }
+  .col.collapsed .col-cards { display: none; }
+  .col-empty { border: 1.5px dashed var(--line); border-radius: 8px; color: var(--stone); font-size: 0.85rem; text-align: center; padding: 1.1rem 0.5rem; }
 
-  .card {
-    border: 1px solid var(--line); background: var(--bg-raised); cursor: pointer;
-    display: flex; flex-direction: column; overflow: hidden;
-    transition: transform 0.18s cubic-bezier(0.16,1,0.3,1), box-shadow 0.18s cubic-bezier(0.16,1,0.3,1);
-    width: 100%; break-inside: avoid; margin: 0 0 0.9rem;
-  }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0,0,0,0.5); }
-  .card:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
-
-  .status-strip { padding: 0.4rem 0.9rem; font-family: "Antonio", sans-serif; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-  .card[data-status="new_client"] .status-strip { border-bottom-style: dotted; color: var(--ink-soft); }
-  .card[data-status="proposing"] .status-strip { border-bottom-style: dashed; color: var(--ink); }
-  .card[data-status="mockup"] .status-strip { border-bottom: 2px dashed var(--line-strong); color: var(--ink); }
-  .card[data-status="revise"] .status-strip { background: repeating-linear-gradient(45deg, transparent, transparent 6px, var(--line) 6px, var(--line) 7px); color: var(--ink); }
-  .card[data-status="production"] { background: var(--invert-bg); color: var(--invert-ink); }
-  .card[data-status="production"] .status-strip { background: var(--invert-bg); color: var(--invert-ink); border-bottom: 3px solid var(--invert-ink); }
-
-  .rush-tag { font-size: 0.62rem; border: 1px solid currentColor; padding: 0.1rem 0.4rem; letter-spacing: 0.05em; }
-
-  .card-body { padding: 0.85rem 1rem 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
-  .card-title.display { font-size: 1.25rem; line-height: 1.05; text-transform: none; }
-  .card-artist { font-size: 0.82rem; opacity: 0.85; }
-  .card-breakdown { font-size: 0.78rem; opacity: 0.75; }
-  .card-deadline { font-size: 0.76rem; opacity: 0.8; }
-  .card-files { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.15rem; }
-  .card-file-chip { font-size: 0.72rem; text-decoration: underline; opacity: 0.85; }
-  .card-note {
-    display: flex; gap: 0.4rem; align-items: flex-start;
-    font-size: 0.8rem; font-weight: 700; line-height: 1.45;
-    border: 1px solid var(--line-strong); padding: 0.4rem 0.55rem;
-    margin: 0.1rem 0 0.15rem;
-  }
-  .card-note .note-flag { flex: 0 0 12px; width: 12px; height: 12px; margin-top: 0.2rem; }
-  .card-note .note-text { white-space: pre-wrap; word-break: break-word; }
-  .card[data-status="production"] .card-note { border-color: var(--invert-ink); }
-  .card-updated { font-size: 0.68rem; color: var(--stone); margin-top: auto; padding-top: 0.3rem; }
-  .card[data-status="production"] .card-updated { color: inherit; opacity: 0.6; }
-
-  .empty-state { width: 100%; text-align: center; padding: 3.5rem 1rem; color: var(--stone); }
-  .empty-state .display { font-size: 1.5rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
-
-  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 4vh 1rem; overflow-y: auto; z-index: 50; }
-  .overlay.open { display: flex; }
-  .drawer { background: var(--bg); border: 1px solid var(--line-strong); max-width: 520px; width: 100%; padding: 1.7rem; }
-  .drawer h2 { font-size: 1.4rem; margin: 0 0 1.05rem; }
-  .field { margin-bottom: 0.9rem; }
-  .field label.display { display: block; font-size: 0.68rem; letter-spacing: 0.04em; color: var(--ink-soft); margin-bottom: 0.3rem; }
-  .items-list { display: flex; flex-direction: column; gap: 0.45rem; }
-  .item-row { display: grid; grid-template-columns: 1fr 84px 66px 34px; gap: 0.4rem; align-items: center; }
-  .item-row input { min-width: 0; }
-  .item-remove {
-    height: 100%; min-height: 36px; background: transparent; color: var(--ink-soft);
-    border: 1px solid var(--line); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; font-size: 0.85rem;
-  }
-  .item-remove:hover { color: var(--ink); border-color: var(--line-strong); }
-  .btn-add-item {
-    width: 100%; margin-top: 0.45rem; padding: 0.6rem; background: transparent; color: var(--ink-soft);
-    border: 1px dashed var(--line); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem;
-  }
-  .btn-add-item:hover { color: var(--ink); border-color: var(--line-strong); }
-  .legacy-breakdown { font-size: 0.78rem; color: var(--stone); margin-bottom: 0.5rem; }
-  @media (max-width: 480px) {
-    .item-row { grid-template-columns: 1fr 1fr 34px; }
-    .item-row .item-name { grid-column: 1 / -1; }
-  }
-
-  .card-items { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.1rem 0 0.2rem; }
-  .card-item { display: grid; grid-template-columns: 1fr auto auto; gap: 0.6rem; font-size: 0.8rem; opacity: 0.9; border-bottom: 1px dotted var(--line); padding-bottom: 0.15rem; }
-  .card-item .ci-size { min-width: 2.2rem; text-align: right; opacity: 0.8; }
+  /* ---------- card ---------- */
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; overflow: hidden; cursor: grab; display: flex; flex-direction: column; transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), opacity 0.18s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(0,0,0,0.45); }
+  .card.dragging { opacity: 0.35; cursor: grabbing; }
+  .card.urgent-delivery { background: var(--red-bg); border-color: var(--red-line); border-left-color: var(--red); }
+  .card.urgent-production { background: var(--orange-bg); border-color: var(--orange-line); border-left-color: var(--orange); }
+  .card.done { opacity: 0.6; }
+  .thumb { position: relative; aspect-ratio: 16 / 10; background: var(--panel); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .thumb.empty { display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, #F1F1EE, #F1F1EE 10px, #EAEAE6 10px, #EAEAE6 20px); }
+  .thumb.empty svg { height: 56%; width: auto; opacity: 0.18; }
+  .thumb.empty svg path { fill: var(--ink); }
+  .rush-tag { position: absolute; left: 8px; top: 8px; background: var(--ink); color: #fff; font-family: "Antonio", sans-serif; font-weight: 700; letter-spacing: 0.06em; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; }
+  .card-del { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,0.94); color: var(--ink); cursor: pointer; opacity: 0; transition: opacity 0.18s var(--ease), background 0.18s, color 0.18s; }
+  .card:hover .card-del, .card:focus-within .card-del { opacity: 1; }
+  .card-del:hover { background: var(--red); color: #fff; border-color: var(--red); }
+  @media (hover: none) { .card-del { opacity: 1; } }
+  .card-del svg { width: 18px; height: 18px; }
+  .card-body { padding: 0.75rem 0.9rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .card-title { font-size: 1.3rem; line-height: 1.05; text-transform: none; margin: 0; word-break: break-word; }
+  .dates { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; line-height: 1.2; padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--soft); }
+  .chip b { font-family: "Antonio", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.7rem; color: var(--ink); }
+  .chip.red { background: var(--red-bg); border-color: var(--red); color: var(--red); } .chip.red b { color: var(--red); }
+  .chip.orange { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); } .chip.orange b { color: var(--orange); }
+  .chip svg { width: 12px; height: 12px; }
+  .card-note { display: flex; gap: 0.4rem; align-items: flex-start; font-size: 0.86rem; font-weight: 700; line-height: 1.4; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); padding: 0.4rem 0.55rem; }
+  .note-flag { flex: 0 0 12px; width: 12px; height: 12px; margin-top: 0.25rem; }
+  .note-text { white-space: pre-wrap; word-break: break-word; }
+  .card-items { display: flex; flex-direction: column; gap: 0.15rem; }
+  .card-item { display: grid; grid-template-columns: 1fr auto auto; gap: 0.6rem; font-size: 0.85rem; border-bottom: 1px dotted var(--line); padding-bottom: 0.15rem; }
+  .card-item .ci-size { min-width: 2.2rem; text-align: right; color: var(--soft); }
   .card-item .ci-qty { min-width: 2rem; text-align: right; font-weight: 700; }
-  .card-total { font-size: 0.72rem; opacity: 0.7; text-align: right; }
+  .card-total { font-size: 0.78rem; color: var(--soft); text-align: right; }
+  .card-breakdown { font-size: 0.85rem; color: var(--soft); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  .file-chip { font-size: 0.82rem; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; }
+  .move { min-height: 36px; font-family: inherit; font-size: 0.8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0.2rem 0.4rem; max-width: 100%; }
+  .updated { font-size: 0.72rem; color: var(--stone); }
 
+  .empty-state { grid-column: 1 / -1; text-align: center; padding: 3.5rem 1rem; color: var(--stone); }
+  .empty-state .display { font-size: 1.5rem; color: var(--soft); margin-bottom: 0.4rem; }
+
+  /* ---------- drawer + confirm ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(11,11,11,0.45); display: none; align-items: flex-start; justify-content: center; padding: 4vh 1rem; overflow-y: auto; z-index: 50; }
+  .overlay.open { display: flex; }
+  .drawer { background: var(--bg); border-radius: 12px; max-width: 560px; width: 100%; padding: 1.6rem; box-shadow: 0 30px 60px -20px rgba(0,0,0,0.4); }
+  .drawer h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+  .field { margin-bottom: 0.95rem; }
+  .field > label.display, .lbl-d { display: block; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--soft); margin-bottom: 0.3rem; }
   .field input[type="text"], .field input[type="date"], .field input[type="url"], .field input[type="number"], .field select, .field textarea {
-    width: 100%; padding: 0.52rem 0.68rem; background: var(--bg-raised); border: 1px solid var(--line);
-    color: var(--ink); font-family: "Times New Roman", Georgia, serif; font-size: 0.92rem;
+    width: 100%; min-height: 44px; padding: 0.5rem 0.7rem; background: var(--bg); border: 1px solid #CFCFC8; border-radius: 6px; color: var(--ink); font-family: inherit; font-size: 1rem;
   }
-  .field textarea { resize: vertical; min-height: 54px; }
-  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--line-strong); outline-offset: 1px; }
+  .field textarea { resize: vertical; min-height: 84px; }
   .field-row { display: flex; gap: 0.6rem; }
-  .field-row .field { flex: 1; }
-  .checkline { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; margin-bottom: 0.6rem; }
-  .checkline input { width: auto; }
-
-  .file-block { border: 1px dashed var(--line); padding: 0.7rem; margin-bottom: 0.5rem; }
-  .file-block input[type="file"] { font-size: 0.78rem; color: var(--ink-soft); width: 100%; }
-  .file-current-list { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.4rem; }
-  .file-current { font-size: 0.78rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-  .file-current a { text-decoration: underline; }
-  .file-remove { font-size: 0.72rem; color: var(--stone); background: none; border: none; cursor: pointer; text-decoration: underline; padding: 0; white-space: nowrap; }
-  .upload-status { font-size: 0.74rem; color: var(--stone); }
-
-  .drawer-actions { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.2rem; }
-  .btn-primary, .btn-secondary, .btn-danger {
-    padding: 0.55rem 1.05rem; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.03em; font-size: 0.78rem; cursor: pointer; border: 1px solid var(--line-strong); background: transparent; color: var(--ink);
-  }
-  .btn-primary { background: var(--ink); color: var(--bg); }
-  .btn-danger { color: var(--stone); border-color: var(--line); margin-right: auto; }
+  .field-row .field { flex: 1; min-width: 0; }
+  .help { font-size: 0.8rem; color: var(--stone); margin-top: 0.25rem; }
+  .items-list { display: flex; flex-direction: column; gap: 0.45rem; }
+  .item-row { display: grid; grid-template-columns: 1fr 84px 66px 44px; gap: 0.4rem; align-items: center; }
+  .item-row input { min-width: 0; }
+  .item-remove { min-height: 44px; background: var(--bg); color: var(--soft); border: 1px solid #CFCFC8; border-radius: 6px; cursor: pointer; font-weight: 700; }
+  .item-remove:hover { color: var(--red); border-color: var(--red); }
+  .btn-add-item { width: 100%; margin-top: 0.45rem; min-height: 44px; background: transparent; color: var(--soft); border: 1.5px dashed #BDBDB5; border-radius: 6px; cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; }
+  .btn-add-item:hover { color: var(--ink); border-color: var(--ink); }
+  .legacy-breakdown { font-size: 0.82rem; color: var(--stone); margin-bottom: 0.5rem; }
+  .thumb-edit { display: flex; gap: 0.8rem; align-items: center; }
+  .thumb-preview { width: 128px; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; flex: none; }
+  .thumb-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-actions { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+  .link-btn { background: none; border: none; padding: 0; min-height: 32px; font-size: 0.88rem; text-decoration: underline; cursor: pointer; color: var(--ink); }
+  .check-line { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; min-height: 32px; }
+  .check-line input { width: 18px; height: 18px; accent-color: var(--ink); }
+  .drawer-actions { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.3rem; flex-wrap: wrap; }
+  .btn-primary, .btn-secondary, .btn-danger { min-height: 44px; padding: 0.5rem 1.1rem; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.82rem; cursor: pointer; border-radius: 6px; border: 1px solid var(--ink); background: transparent; color: var(--ink); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-danger { color: var(--red); border-color: var(--red-line); margin-right: auto; }
+  .btn-danger.solid { background: var(--red); color: #fff; border-color: var(--red); margin-right: 0; }
   .btn-primary:hover, .btn-secondary:hover { opacity: 0.85; }
-  .btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-danger:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
-
-  footer { max-width: 1220px; margin: 0 auto; padding: 1.1rem 1.75rem 2.5rem; color: var(--stone); font-size: 0.76rem; }
+  .confirm { max-width: 420px; }
+  .confirm p { margin: 0 0 0.3rem; color: var(--soft); }
+  .confirm .drawer-actions { justify-content: flex-end; }
+  footer { max-width: 1560px; margin: 0 auto; padding: 0.6rem 1.5rem 2.5rem; color: var(--stone); font-size: 0.8rem; }
 
   @media (max-width: 560px) {
-    .cluster-cards { column-width: 100%; }
-    .stats { justify-content: flex-start; gap: 0.9rem; }
-    .search, select.filter, .btn-add { min-height: 44px; }
-    .btn-primary, .btn-secondary, .btn-danger { min-height: 44px; }
+    .topbar-inner, .toolbar, .legend, .board, footer { padding-left: 1rem; padding-right: 1rem; }
+    .board { grid-template-columns: 1fr; }
+    .item-row { grid-template-columns: 1fr 1fr 44px; }
+    .item-row .item-name { grid-column: 1 / -1; }
+    .field-row { flex-direction: column; gap: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-
-  /* ---------- grain texture (subtle, monochrome, print-poster feel) ---------- */
-  .grain {
-    position: fixed; inset: 0; pointer-events: none; z-index: 1;
-    opacity: 0.035; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* ---------- brand lockup ---------- */
-  .brand-lockup {
-    max-width: 1220px; margin: 0 auto;
-    padding: 2.4rem 1.75rem 1.6rem;
-    display: flex; flex-direction: column; align-items: center; text-align: center;
-    gap: 0.55rem;
-  }
-  .brand-mark {
-    width: 46px; height: 46px;
-    animation: markIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .brand-mark path { stroke: var(--ink); }
-  .brand-word {
-    font-size: clamp(1.6rem, 3.4vw, 2.1rem);
-    letter-spacing: 0.06em;
-    line-height: 1;
-    animation: wordIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-  }
-  .brand-eyebrow {
-    font-size: 0.66rem;
-    letter-spacing: 0.22em;
-    color: var(--stone);
-    animation: wordIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
-  }
-  .brand-rule {
-    width: 34px; height: 2px; background: var(--line-strong);
-    margin-top: 0.35rem;
-    animation: ruleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
-  }
-  @keyframes markIn { from { opacity: 0; transform: translateY(-6px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  @keyframes wordIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes ruleIn { from { opacity: 0; width: 0; } to { opacity: 1; width: 34px; } }
-  @media (prefers-reduced-motion: reduce) {
-    .brand-mark, .brand-word, .brand-eyebrow, .brand-rule { animation: none; }
-  }
 </style>
 </head>
 <body>
 
-<div class="grain" aria-hidden="true"></div>
+<div class="banner" id="syncBanner" role="status"></div>
 
-<div class="banner" id="syncBanner"></div>
-
-<div class="brand-lockup">
-  <svg class="brand-mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Frostline mark">
-    <path d="M14 24 L50 50 L86 24" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/>
-    <path d="M14 54 L50 80 L86 54" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/>
-  </svg>
-  <div class="brand-word display">Frostline</div>
-  <div class="brand-eyebrow display">Production Tracker</div>
-  <div class="brand-rule"></div>
-</div>
-
-<header class="masthead">
-  <div class="masthead-top">
-    <div>
-      <h1 class="brand-title display">Line Up List</h1>
-      <p class="brand-sub">Every order, from first client contact through design approval. One board for the artists.</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 177 228" role="img" aria-label="FROSTLINE logo"><path d="M0.0 146.0 L0.0 165.8 L1.2 167.8 L75.5 217.8 L88.0 227.8 L176.8 167.8 L176.2 145.0 L88.2 204.0 L1.5 145.0Z M0.0 55.0 L1.0 116.5 L88.2 176.8 L176.8 116.8 L176.2 55.0 L158.0 67.2 L158.0 105.5 L88.2 153.0 L19.8 106.5 L19.8 67.2Z M88.0 0.0 L79.0 9.2 L78.5 46.0 L46.5 24.0 L45.0 24.2 L45.0 44.5 L79.0 70.2 L79.0 103.5 L77.2 104.0 L46.5 82.0 L45.0 82.2 L45.0 101.5 L88.5 133.8 L131.8 102.5 L131.8 82.2 L130.2 82.0 L113.5 95.0 L98.8 103.5 L98.8 69.2 L131.8 45.5 L131.8 24.2 L99.2 46.0 L98.8 10.2Z"/></svg>
+      <h1 class="brand-name display">FROSTLINE<small>Line Up List</small></h1>
     </div>
-    <div class="stats" id="statsBar"></div>
+    <div class="kpis" id="kpis" aria-label="Summary"></div>
   </div>
 </header>
 
-<div class="connected">
-  <span>Connected tools:</span>
-  <a href="https://frostline-order-intake.vercel.app/" target="_blank" rel="noopener">Client intake form ↗</a>
-  <a href="https://frostline-tracker-htz1.vercel.app/" target="_blank" rel="noopener">Production &amp; fulfillment tracker ↗</a>
-</div>
-
 <div class="toolbar">
-  <input type="text" class="search" id="searchInput" placeholder="Search by client…" aria-label="Search orders">
+  <input type="search" class="search" id="searchInput" placeholder="Search by client…" aria-label="Search orders">
   <select class="filter" id="statusFilter" aria-label="Filter by status">
     <option value="">All statuses</option>
     <option value="new_client">New Client</option>
@@ -287,21 +189,40 @@
     <option value="revise">Request Revision</option>
     <option value="production">For Production</option>
   </select>
-  <label class="checkline" style="margin-bottom:0;"><input type="checkbox" id="showCompleted"> Show completed</label>
-  <button class="btn-add" id="addBtn">+ New Order</button>
+  <label class="check"><input type="checkbox" id="showCompleted"> Show completed</label>
+  <button class="btn-add" id="addBtn">+ New order</button>
+</div>
+<div class="legend">
+  <span><span class="dot red"></span>Delivery within 3 days or overdue</span>
+  <span><span class="dot orange"></span>Production within 3 days or overdue</span>
+  <span>Drag a card to another column to change its status.</span>
+  <a href="https://frostline-order-intake.vercel.app/" target="_blank" rel="noopener">Intake form ↗</a>
+  <a href="https://frostline-tracker-htz1.vercel.app/" target="_blank" rel="noopener">Production tracker ↗</a>
 </div>
 
 <main class="board" id="board"></main>
-
 <footer id="footerNote">Loading…</footer>
 
 <div class="overlay" id="overlay">
-  <div class="drawer">
-    <h2 class="display" id="drawerTitle">New Order</h2>
+  <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <h2 class="display" id="drawerTitle">New order</h2>
 
     <div class="field">
-      <label class="display" for="fClient">Client / Order name</label>
+      <label class="display" for="fClient">Client / order name</label>
       <input type="text" id="fClient" placeholder="e.g. Green Archer II">
+    </div>
+
+    <div class="field">
+      <span class="lbl-d display">Design thumbnail</span>
+      <div class="thumb-edit">
+        <div class="thumb-preview" id="thumbPreview"></div>
+        <div class="thumb-actions">
+          <button type="button" class="btn-secondary" id="thumbPick">Upload image</button>
+          <button type="button" class="link-btn" id="thumbClear" style="display:none;">Remove image</button>
+          <input type="file" id="fThumbFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="help">Shown big on the card. Resized in your browser and saved with the order.</div>
     </div>
 
     <div class="field">
@@ -315,8 +236,23 @@
       </select>
     </div>
 
+    <div class="field-row">
+      <div class="field">
+        <label class="display" for="fProduction">Production date</label>
+        <input type="date" id="fProduction">
+      </div>
+      <div class="field">
+        <label class="display" for="fDelivery">Delivery date</label>
+        <input type="date" id="fDelivery">
+      </div>
+    </div>
     <div class="field">
-      <label class="display">Order items</label>
+      <label class="check-line"><input type="checkbox" id="fTentative"> Delivery date is tentative</label>
+      <label class="check-line"><input type="checkbox" id="fRush"> Rush / Pahabol</label>
+    </div>
+
+    <div class="field">
+      <span class="lbl-d display">Order items</span>
       <div class="legacy-breakdown" id="legacyBreakdown" style="display:none;"></div>
       <div class="items-list" id="itemsList"></div>
       <button type="button" class="btn-add-item" id="addItemBtn">+ Add item</button>
@@ -326,38 +262,8 @@
       </datalist>
     </div>
 
-    <div class="field-row">
-      <div class="field">
-        <label class="display" for="fDeadline">Deadline</label>
-        <input type="date" id="fDeadline">
-      </div>
-      <div class="field" style="display:flex; flex-direction:column; justify-content:flex-end;">
-        <label class="checkline" style="margin-bottom:0.3rem;"><input type="checkbox" id="fTentative"> Deadline tentative</label>
-        <label class="checkline" style="margin-bottom:0;"><input type="checkbox" id="fRush"> Rush / Pahabol</label>
-      </div>
-    </div>
-
-    <div class="field" style="display:none;">
-      <label class="display">Team logo</label>
-      <div class="file-block">
-        <input type="file" id="fLogo" accept="image/*,.pdf">
-        <div id="logoMeta"></div>
-      </div>
-    </div>
-
-    <div class="field" style="display:none;">
-      <label class="display">Inspiration &amp; references</label>
-      <div class="file-block">
-        <input type="file" id="fRefs" accept="image/*,.pdf" multiple>
-        <div id="refsMeta" class="file-current-list"></div>
-      </div>
-    </div>
-    <!-- File uploads disabled for now — no file storage connected yet.
-         Re-enable by removing the two display:none styles above once
-         Cloudinary (or another storage provider) is wired in. -->
-
     <div class="field">
-      <label class="display" for="fFileLink">Attached file <span style="text-transform:none; color:var(--stone); letter-spacing:0;">(optional — paste a Drive/Dropbox link)</span></label>
+      <label class="display" for="fFileLink">Attached file <span style="text-transform:none;letter-spacing:0;color:var(--stone);">(optional — paste a Drive/Dropbox link)</span></label>
       <input type="url" id="fFileLink" placeholder="https://drive.google.com/…">
     </div>
 
@@ -367,19 +273,26 @@
     </div>
 
     <div class="drawer-actions">
-      <button class="btn-danger" id="deleteBtn" style="display:none;">Remove</button>
-      <button class="btn-secondary" id="completeBtn" style="display:none;">Mark as Complete</button>
+      <button class="btn-danger" id="deleteBtn" style="display:none;">Delete order</button>
+      <button class="btn-secondary" id="completeBtn" style="display:none;">Mark as complete</button>
       <button class="btn-secondary" id="cancelBtn">Cancel</button>
       <button class="btn-primary" id="saveBtn">Save</button>
     </div>
   </div>
 </div>
 
+<div class="overlay" id="confirmOverlay">
+  <div class="drawer confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 class="display" id="confirmTitle">Delete this order?</h2>
+    <p id="confirmText"></p>
+    <div class="drawer-actions">
+      <button class="btn-secondary" id="confirmCancel">Keep order</button>
+      <button class="btn-danger solid" id="confirmOk">Delete order</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
-  // ---------------------------------------------------------------
-  // 1) PASTE YOUR FIREBASE CONFIG BELOW
-  //    Firebase console → Project settings → General → Your apps → SDK setup and config
-  // ---------------------------------------------------------------
   const firebaseConfig = {
     apiKey: "AIzaSyAs1OYLvctiQakJ0Fj6aeEXQKqKZIjCeq0",
     authDomain: "frostline-production-tracker.firebaseapp.com",
@@ -390,19 +303,14 @@
     measurementId: "G-5RVQ7HF6QK"
   };
   const CONFIG_IS_PLACEHOLDER = firebaseConfig.apiKey === "REPLACE_ME";
-
-  // NOTE: writing to a separate "design_orders" collection for now, not the
-  // real "orders" collection — until we confirm its field names, to avoid
-  // corrupting live production data. See README for the merge step.
+  // Separate collection from the live "orders" so production data is never touched.
   const ORDERS_COLLECTION = "design_orders";
+  const NEAR_DAYS = 3; // red / orange shading kicks in this many days before (or after) a date
 
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
   import {
     getFirestore, collection, addDoc, doc, setDoc, deleteDoc, onSnapshot, getDocs
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-  import {
-    getStorage, ref, uploadBytes, getDownloadURL, deleteObject
-  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-storage.js";
 
   const STATUS_LABELS = {
     new_client: 'New Client', proposing: 'Proposing Design', mockup: 'For Mock Up',
@@ -411,501 +319,415 @@
   const STATUS_ORDER = ['new_client', 'proposing', 'mockup', 'revise', 'production'];
   const LOCAL_KEY = 'frostline-lineup-fallback-v1';
 
-  // Back-compat: older records may have a single `status` string instead of
-  // a `statuses` array (from before the tickable-checklist update).
-  function getStatuses(o) {
-    if (Array.isArray(o.statuses)) return o.statuses;
-    if (o.status) return [o.status];
-    return [];
-  }
-  // "Primary" status for the card's main texture/color treatment = the
-  // furthest-along ticked stage, since stages are a sequential pipeline.
+  function getStatuses(o) { return Array.isArray(o.statuses) ? o.statuses : (o.status ? [o.status] : []); }
   function primaryStatus(o) {
-    const list = getStatuses(o);
     let best = null, bestIdx = -1;
-    list.forEach(s => {
-      const idx = STATUS_ORDER.indexOf(s);
-      if (idx > bestIdx) { bestIdx = idx; best = s; }
-    });
+    getStatuses(o).forEach(s => { const i = STATUS_ORDER.indexOf(s); if (i > bestIdx) { bestIdx = i; best = s; } });
     return best;
   }
+  const deliveryOf = o => o.deliveryDate || o.deadline || '';
 
-  let db = null, storage = null, liveMode = false;
+  let db = null, liveMode = false;
   let orders = [];
-  let editingId = null;
-  let pendingLogoFile = null, pendingLogoRemove = false;
-  let pendingRefFiles = [];
-  let pendingRefRemoveIds = new Set();
-  const collapsedClusters = new Set();
+  let editingId = null, pendingDeleteId = null, lastFocus = null;
+  let pendingThumb = null, thumbTouched = false;
+  const collapsed = new Set();
 
-  const banner = document.getElementById('syncBanner');
-  const board = document.getElementById('board');
-  const statsBar = document.getElementById('statsBar');
-  const footerNote = document.getElementById('footerNote');
-  const searchInput = document.getElementById('searchInput');
-  const statusFilter = document.getElementById('statusFilter');
-  const overlay = document.getElementById('overlay');
-  const drawerTitle = document.getElementById('drawerTitle');
-  const deleteBtn = document.getElementById('deleteBtn');
-  const logoMeta = document.getElementById('logoMeta');
-  const refsMeta = document.getElementById('refsMeta');
-  const addBtn = document.getElementById('addBtn');
+  const $ = id => document.getElementById(id);
+  const banner = $('syncBanner'), board = $('board'), kpis = $('kpis'), footerNote = $('footerNote');
+  const searchInput = $('searchInput'), statusFilter = $('statusFilter'), overlay = $('overlay');
+  const confirmOverlay = $('confirmOverlay'), deleteBtn = $('deleteBtn'), addBtn = $('addBtn');
 
-  function showBanner(text, warn) {
-    banner.textContent = text;
-    banner.classList.add('show');
-    if (warn) banner.classList.add('warn');
-  }
-
-  function loadLocal() {
-    try { const raw = localStorage.getItem(LOCAL_KEY); return raw ? JSON.parse(raw) : []; }
-    catch (e) { console.error('Local read failed', e); return []; }
-  }
-  function saveLocal(list) {
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); }
-    catch (e) { console.error('Local write failed', e); }
-  }
+  function showBanner(text, warn) { banner.textContent = text; banner.classList.add('show'); banner.classList.toggle('warn', !!warn); }
+  function loadLocal() { try { const r = localStorage.getItem(LOCAL_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+  function saveLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch (e) { console.error('Local write failed', e); } }
 
   const seedRows = [
-    { client: 'Green Archer II', statuses: ['new_client', 'proposing', 'mockup'], breakdown: '21 pcs Shirt / 2 pcs Polo / 7 pcs Short', deadline: '', tentative: true, rush: false, notes: 'Awaiting logo file from client.' },
-    { client: 'Pilipinas Relay Team', statuses: ['new_client', 'proposing', 'mockup', 'revise'], breakdown: '30 pcs Singlet', deadline: '', tentative: false, rush: true, notes: 'Client wants bolder chevron on the back.' },
-    { client: 'PR Project Community', statuses: ['new_client', 'proposing', 'mockup', 'production'], breakdown: '50 pcs Tshirt', deadline: '', tentative: false, rush: false, notes: 'Signed off — ready to hand to production.' },
-    { client: 'Northside Track Club', statuses: ['new_client'], breakdown: '', deadline: '', tentative: true, rush: false, notes: 'Just submitted intake form, no brief yet.' }
+    { client: 'Green Archer II', statuses: ['mockup'], breakdown: '21 pcs Shirt / 2 pcs Polo / 7 pcs Short', deliveryDate: '', productionDate: '', tentative: true, rush: false, notes: 'Awaiting logo file from client.' },
+    { client: 'Pilipinas Relay Team', statuses: ['revise'], breakdown: '30 pcs Singlet', deliveryDate: '', productionDate: '', tentative: false, rush: true, notes: 'Client wants bolder chevron on the back.' },
+    { client: 'PR Project Community', statuses: ['production'], breakdown: '50 pcs Tshirt', deliveryDate: '', productionDate: '', tentative: false, rush: false, notes: 'Signed off — ready to hand to production.' },
+    { client: 'Northside Track Club', statuses: ['new_client'], breakdown: '', deliveryDate: '', productionDate: '', tentative: true, rush: false, notes: 'Just submitted intake form, no brief yet.' }
   ];
 
   async function init() {
     if (CONFIG_IS_PLACEHOLDER) {
-      liveMode = false;
-      addBtn.disabled = false;
-      showBanner('Firebase isn\'t configured yet — running in local demo mode. Paste your config at the top of index.html and redeploy to go live.', true);
-      footerNote.textContent = 'Local demo mode — data stays in this browser only until Firebase is connected.';
-      bootLocal();
-      return;
+      showBanner('Firebase isn\'t configured yet — running in local demo mode.', true);
+      footerNote.textContent = 'Local demo mode — data stays in this browser only.';
+      return bootLocal();
     }
     try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      storage = getStorage(app);
+      db = getFirestore(initializeApp(firebaseConfig));
       liveMode = true;
       footerNote.textContent = 'Live board — synced in real time for everyone on your team.';
       await subscribeLive();
     } catch (e) {
       console.error('Firebase init failed', e);
       liveMode = false;
-      showBanner('Could not connect to Firebase — check your config and Firestore/Storage rules. Running in local mode for now.', true);
+      showBanner('Could not connect to Firebase — check your config and Firestore rules. Running in local mode for now.', true);
       footerNote.textContent = 'Local demo mode — Firebase connection failed.';
       bootLocal();
     }
   }
-
   function bootLocal() {
     orders = loadLocal();
-    if (orders.length === 0) {
-      orders = seedRows.map((r, i) => ({ id: 'seed' + i, ...r, logoFile: null, refFiles: [], updatedAt: new Date().toISOString() }));
+    if (!orders.length) {
+      orders = seedRows.map((r, i) => ({ id: 'seed' + i, ...r, updatedAt: new Date().toISOString() }));
       saveLocal(orders);
     }
     renderAll();
   }
-
   async function subscribeLive() {
     const col = collection(db, ORDERS_COLLECTION);
     try {
       const snap = await getDocs(col);
-      if (snap.empty) {
-        for (const r of seedRows) {
-          await addDoc(col, { ...r, logoFile: null, refFiles: [], updatedAt: new Date().toISOString() });
-        }
-      }
+      if (snap.empty) for (const r of seedRows) await addDoc(col, { ...r, updatedAt: new Date().toISOString() });
     } catch (e) { console.error('Seed check failed', e); }
-
     onSnapshot(col,
-      (qsnap) => { orders = qsnap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); },
-      (err) => { console.error('Firestore subscription error', err); showBanner('Live sync interrupted — check your Firestore rules and reload.', true); }
+      qs => { orders = qs.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); },
+      err => { console.error('Firestore error', err); showBanner('Live sync interrupted — check your Firestore rules and reload.', true); }
     );
   }
 
-  function renderAll() { renderStats(); renderBoard(); }
-
-  function renderStats() {
-    const active = orders.filter(o => !o.completed);
-    const completedCount = orders.length - active.length;
-    const counts = { new_client: 0, proposing: 0, mockup: 0, revise: 0, production: 0 };
-    active.forEach(o => { getStatuses(o).forEach(s => { if (counts[s] !== undefined) counts[s]++; }); });
-    let html = `<div class="stat"><span class="num display">${active.length}</span><span class="lbl">Total</span></div>`;
-    STATUS_ORDER.forEach(k => {
-      html += `<div class="stat"><span class="num display">${counts[k]}</span><span class="lbl">${STATUS_LABELS[k]}</span></div>`;
-    });
-    html += `<div class="stat"><span class="num display">${completedCount}</span><span class="lbl">Completed</span></div>`;
-    statsBar.innerHTML = html;
+  // ---------- persistence ----------
+  async function patchOrder(id, patch) {
+    const full = { ...patch, updatedAt: new Date().toISOString() };
+    if (liveMode) {
+      try { await setDoc(doc(db, ORDERS_COLLECTION, id), full, { merge: true }); }
+      catch (e) { console.error('Update failed', e); alert('Could not save — check your connection and try again.'); }
+    } else {
+      orders = orders.map(o => o.id === id ? { ...o, ...full } : o);
+      saveLocal(orders); renderAll();
+    }
+  }
+  async function removeOrder(id) {
+    if (liveMode) {
+      try { await deleteDoc(doc(db, ORDERS_COLLECTION, id)); }
+      catch (e) { console.error('Delete failed', e); alert('Delete failed — check your connection and try again.'); }
+    } else {
+      orders = orders.filter(o => o.id !== id);
+      saveLocal(orders); renderAll();
+    }
+  }
+  function moveTo(id, key) {
+    if (key === 'completed') return patchOrder(id, { completed: true });
+    return patchOrder(id, { statuses: [key], completed: false });
   }
 
-  function buildCardEl(o) {
-    const primary = primaryStatus(o);
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.dataset.status = primary || '';
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `Edit ${o.client}`);
-    if (o.completed) card.style.opacity = '0.55';
+  // ---------- dates ----------
+  function daysUntil(str) {
+    if (!str) return null;
+    const d = new Date(str + 'T00:00:00'); if (isNaN(d)) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((d - t) / 86400000);
+  }
+  function fmt(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso);
+    return isNaN(d) ? '—' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+  function rel(d) { return d < 0 ? `${-d}d overdue` : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d}d`; }
+  function urgency(o) {
+    if (o.completed) return { delivery: false, production: false, dd: null, pd: null };
+    const dd = daysUntil(deliveryOf(o)), pd = daysUntil(o.productionDate);
+    return { delivery: dd !== null && dd <= NEAR_DAYS, production: pd !== null && pd <= NEAR_DAYS, dd, pd };
+  }
+  function sortKey(o) {
+    const u = urgency(o);
+    const vals = [u.dd, u.pd].filter(v => v !== null);
+    return vals.length ? Math.min(...vals) : 99999;
+  }
+  function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
-    const deadlineText = o.deadline ? (o.tentative ? '~ ' : '') + formatDate(o.deadline) : '';
-    const cardItems = Array.isArray(o.items) ? o.items.filter(i => i && (i.name || i.size || i.qty)) : [];
+  // ---------- render ----------
+  function renderAll() { renderKpis(); renderBoard(); }
+  function renderKpis() {
+    const active = orders.filter(o => !o.completed);
+    const red = active.filter(o => urgency(o).delivery).length;
+    const orange = active.filter(o => urgency(o).production).length;
+    kpis.innerHTML =
+      `<div class="kpi"><span class="num">${active.length}</span><span class="lbl">Active orders</span></div>` +
+      `<div class="kpi red"><span class="num">${red}</span><span class="lbl">Delivery due soon</span></div>` +
+      `<div class="kpi orange"><span class="num">${orange}</span><span class="lbl">Production due soon</span></div>` +
+      `<div class="kpi"><span class="num">${orders.length - active.length}</span><span class="lbl">Completed</span></div>`;
+  }
+
+  const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+  const ICON_CLIP = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a5.5 5.5 0 0 1-7.78-7.78l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.19 9.19a1.5 1.5 0 0 1-2.12-2.12l8.49-8.48"/></svg>';
+  const ICON_FLAG = '<svg class="note-flag" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12.5a.5.5 0 0 1 .4.8l-3.3 4.4a.5.5 0 0 0 0 .6l3.3 4.4a.5.5 0 0 1-.4.8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_MARK = '<svg viewBox="0 0 177 228" aria-hidden="true"><path d="M0.0 146.0 L0.0 165.8 L1.2 167.8 L75.5 217.8 L88.0 227.8 L176.8 167.8 L176.2 145.0 L88.2 204.0 L1.5 145.0Z M0.0 55.0 L1.0 116.5 L88.2 176.8 L176.8 116.8 L176.2 55.0 L158.0 67.2 L158.0 105.5 L88.2 153.0 L19.8 106.5 L19.8 67.2Z M88.0 0.0 L79.0 9.2 L78.5 46.0 L46.5 24.0 L45.0 24.2 L45.0 44.5 L79.0 70.2 L79.0 103.5 L77.2 104.0 L46.5 82.0 L45.0 82.2 L45.0 101.5 L88.5 133.8 L131.8 102.5 L131.8 82.2 L130.2 82.0 L113.5 95.0 L98.8 103.5 L98.8 69.2 L131.8 45.5 L131.8 24.2 L99.2 46.0 L98.8 10.2Z"/></svg>';
+
+  function chip(label, dateStr, days, hot, cls) {
+    if (!dateStr) return '';
+    const c = hot ? cls : '';
+    const tail = days !== null && days <= 14 ? ` · ${rel(days)}` : '';
+    return `<span class="chip ${c}"><b>${label}</b>${fmt(dateStr)}${tail}</span>`;
+  }
+
+  function buildCard(o) {
+    const u = urgency(o);
+    const card = document.createElement('article');
+    card.className = 'card' + (o.completed ? ' done' : u.delivery ? ' urgent-delivery' : u.production ? ' urgent-production' : '');
+    card.draggable = true;
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', `Edit ${o.client}`);
+
+    const items = Array.isArray(o.items) ? o.items.filter(i => i && (i.name || i.size || i.qty)) : [];
     let itemsHtml = '';
-    if (cardItems.length) {
-      const total = cardItems.reduce((sum, i) => sum + (parseInt(i.qty, 10) || 0), 0);
-      itemsHtml = `<div class="card-items">` +
-        cardItems.map(i => `<div class="card-item"><span>${escapeHtml(i.name || '—')}</span><span class="ci-size">${escapeHtml(i.size || '')}</span><span class="ci-qty">${escapeHtml(String(i.qty || ''))}</span></div>`).join('') +
-        `</div>` + (total ? `<div class="card-total">Total ${total} pcs</div>` : '');
-    } else if (o.breakdown) {
-      itemsHtml = `<div class="card-breakdown">${escapeHtml(o.breakdown)}</div>`;
-    }
-    const files = [];
-    if (o.fileLink) files.push(`<a class="card-file-chip" href="${escapeHtml(o.fileLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:2px;"><path d="M21.44 11.05l-9.19 9.19a5.5 5.5 0 0 1-7.78-7.78l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.19 9.19a1.5 1.5 0 0 1-2.12-2.12l8.49-8.48"/></svg>File</a>`);
-    if (o.logoFile && o.logoFile.url) files.push(`<a class="card-file-chip" href="${o.logoFile.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Logo</a>`);
-    if (Array.isArray(o.refFiles) && o.refFiles.length) {
-      o.refFiles.forEach((f, i) => files.push(`<a class="card-file-chip" href="${f.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ref ${i + 1}</a>`));
-    }
+    if (items.length) {
+      const total = items.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0);
+      itemsHtml = '<div class="card-items">' + items.map(i => `<div class="card-item"><span>${escapeHtml(i.name || '—')}</span><span class="ci-size">${escapeHtml(i.size || '')}</span><span class="ci-qty">${escapeHtml(String(i.qty || ''))}</span></div>`).join('') + '</div>' + (total ? `<div class="card-total">Total ${total} pcs</div>` : '');
+    } else if (o.breakdown) itemsHtml = `<div class="card-breakdown">${escapeHtml(o.breakdown)}</div>`;
+
+    const dd = deliveryOf(o);
+    const dates = chip('Produce', o.productionDate, u.pd, u.production, 'orange') + chip('Deliver', dd, u.dd, u.delivery, 'red');
+    const thumb = o.thumb
+      ? `<div class="thumb"><img src="${escapeHtml(o.thumb)}" alt="${escapeHtml(o.client)} design" loading="lazy" draggable="false"></div>`
+      : `<div class="thumb empty">${ICON_MARK}</div>`;
+    const opts = STATUS_ORDER.map(k => `<option value="${k}"${k === primaryStatus(o) && !o.completed ? ' selected' : ''}>${STATUS_LABELS[k]}</option>`).join('') + `<option value="completed"${o.completed ? ' selected' : ''}>Completed</option>`;
 
     card.innerHTML = `
-      <div class="status-strip"><span>${o.completed ? 'Completed' : (primary ? STATUS_LABELS[primary] : 'No status yet')}</span>${o.rush ? '<span class="rush-tag">RUSH</span>' : ''}</div>
+      ${thumb}
+      ${o.rush ? '<span class="rush-tag">RUSH</span>' : ''}
+      <button type="button" class="card-del" aria-label="Delete ${escapeHtml(o.client)}">${ICON_TRASH}</button>
       <div class="card-body">
-        <div class="card-title display">${escapeHtml(o.client || 'Untitled')}</div>
-        ${o.notes ? `<div class="card-note"><svg class="note-flag" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 21V4a1 1 0 0 1 1-1h12.5a.5.5 0 0 1 .4.8l-3.3 4.4a.5.5 0 0 0 0 .6l3.3 4.4a.5.5 0 0 1-.4.8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="note-text">${escapeHtml(o.notes)}</span></div>` : ''}
+        <h3 class="card-title display">${escapeHtml(o.client || 'Untitled')}</h3>
+        ${dates ? `<div class="dates">${dates}</div>` : ''}
+        ${o.notes ? `<div class="card-note">${ICON_FLAG}<span class="note-text">${escapeHtml(o.notes)}</span></div>` : ''}
         ${itemsHtml}
-        ${deadlineText ? `<div class="card-deadline">Due ${deadlineText}</div>` : ''}
-        ${files.length ? `<div class="card-files">${files.join('')}</div>` : ''}
-        <div class="card-updated">Updated ${formatDate(o.updatedAt)}</div>
-      </div>
-    `;
-    card.addEventListener('click', () => openDrawer(o.id));
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(o.id); } });
+        <div class="card-foot">
+          ${o.fileLink ? `<a class="file-chip" href="${escapeHtml(o.fileLink)}" target="_blank" rel="noopener">${ICON_CLIP}Design file</a>` : '<span></span>'}
+          <select class="move" aria-label="Move ${escapeHtml(o.client)} to">${opts}</select>
+        </div>
+        <div class="updated">Updated ${fmt(o.updatedAt)}</div>
+      </div>`;
+
+    const thumbBox = card.querySelector('.thumb');
+    const rush = card.querySelector('.rush-tag');
+    if (rush) thumbBox.appendChild(rush);
+    thumbBox.appendChild(card.querySelector('.card-del'));
+
+    card.addEventListener('click', e => { if (!e.target.closest('.card-del, .move, a')) openDrawer(o.id); });
+    card.addEventListener('keydown', e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(o.id); } });
+    card.querySelector('.card-del').addEventListener('click', e => { e.stopPropagation(); askDelete(o.id); });
+    card.querySelector('.move').addEventListener('change', e => moveTo(o.id, e.target.value));
+    card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', o.id); e.dataTransfer.effectAllowed = 'move'; card.classList.add('dragging'); });
+    card.addEventListener('dragend', () => { card.classList.remove('dragging'); document.querySelectorAll('.drop-over').forEach(c => c.classList.remove('drop-over')); });
     return card;
   }
 
-  function buildCluster(key, label, list) {
-    const cluster = document.createElement('section');
-    cluster.className = 'status-cluster' + (collapsedClusters.has(key) ? ' collapsed' : '');
-    cluster.dataset.cluster = key;
-    const header = document.createElement('div');
-    header.className = 'cluster-header';
-    header.setAttribute('role', 'button');
-    header.setAttribute('tabindex', '0');
-    header.setAttribute('aria-expanded', String(!collapsedClusters.has(key)));
-    header.innerHTML = `<span class="cl-name display"><svg class="cl-chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 9l6 6 6-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${escapeHtml(label)}</span><span class="cl-count">${list.length}</span>`;
-    const cardsWrap = document.createElement('div');
-    cardsWrap.className = 'cluster-cards';
-    if (list.length === 0) {
-      cardsWrap.innerHTML = `<div class="cluster-empty">No orders here</div>`;
-    } else {
-      list.forEach(o => cardsWrap.appendChild(buildCardEl(o)));
-    }
-    function toggle() {
-      const nowCollapsed = cluster.classList.toggle('collapsed');
-      if (nowCollapsed) collapsedClusters.add(key); else collapsedClusters.delete(key);
-      header.setAttribute('aria-expanded', String(!nowCollapsed));
-    }
-    header.addEventListener('click', toggle);
-    header.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    cluster.appendChild(header);
-    cluster.appendChild(cardsWrap);
-    return cluster;
+  function buildCol(key, label, list) {
+    const col = document.createElement('section');
+    col.className = 'col' + (collapsed.has(key) ? ' collapsed' : '');
+    col.dataset.col = key;
+    col.innerHTML = `<button type="button" class="col-head" aria-expanded="${!collapsed.has(key)}"><span class="col-name"><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${escapeHtml(label)}</span><span class="col-count">${list.length}</span></button><div class="col-cards"></div>`;
+    const wrap = col.querySelector('.col-cards');
+    if (list.length) list.forEach(o => wrap.appendChild(buildCard(o)));
+    else wrap.innerHTML = '<div class="col-empty">Drop an order here</div>';
+    col.querySelector('.col-head').addEventListener('click', e => {
+      const now = col.classList.toggle('collapsed');
+      now ? collapsed.add(key) : collapsed.delete(key);
+      e.currentTarget.setAttribute('aria-expanded', String(!now));
+    });
+    col.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; col.classList.add('drop-over'); });
+    col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drop-over'); });
+    col.addEventListener('drop', e => {
+      e.preventDefault(); col.classList.remove('drop-over');
+      const id = e.dataTransfer.getData('text/plain');
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const same = key === 'completed' ? !!o.completed : (!o.completed && primaryStatus(o) === key);
+      if (!same) moveTo(id, key);
+    });
+    return col;
   }
 
   function renderBoard() {
     const q = searchInput.value.trim().toLowerCase();
     const sf = statusFilter.value;
-    const showCompleted = document.getElementById('showCompleted').checked;
-
-    let filtered = orders.filter(o => {
-      if (!showCompleted && o.completed) return false;
-      if (sf && !getStatuses(o).includes(sf)) return false;
+    const showDone = $('showCompleted').checked;
+    const filtered = orders.filter(o => {
+      if (!showDone && o.completed) return false;
+      if (sf && primaryStatus(o) !== sf) return false;
       if (q && !(o.client || '').toLowerCase().includes(q)) return false;
       return true;
     });
-
     board.innerHTML = '';
-    if (filtered.length === 0) {
-      board.innerHTML = `<div class="empty-state"><div class="display">Nothing here yet</div><div>Try a different filter, or add a new order.</div></div>`;
+    if (!filtered.length) {
+      board.innerHTML = '<div class="empty-state"><div class="display">No orders match</div><div>Clear the search or filter, or add a new order.</div></div>';
       return;
     }
-
-    const byUpdated = (a, b) => (a.updatedAt < b.updatedAt ? 1 : -1);
+    const byUrgency = (a, b) => sortKey(a) - sortKey(b) || (a.updatedAt < b.updatedAt ? 1 : -1);
     const active = filtered.filter(o => !o.completed);
-    const columns = sf ? [sf] : STATUS_ORDER.slice();
-
-    columns.forEach(statusKey => {
-      const list = active.filter(o => primaryStatus(o) === statusKey).sort(byUpdated);
-      board.appendChild(buildCluster(statusKey, STATUS_LABELS[statusKey], list));
-    });
-
-    if (showCompleted) {
-      const completedList = filtered.filter(o => o.completed).sort(byUpdated);
-      if (completedList.length || !sf) {
-        board.appendChild(buildCluster('completed', 'Completed', completedList));
-      }
-    }
+    (sf ? [sf] : STATUS_ORDER).forEach(k => board.appendChild(buildCol(k, STATUS_LABELS[k], active.filter(o => primaryStatus(o) === k).sort(byUrgency))));
+    if (showDone) board.appendChild(buildCol('completed', 'Completed', filtered.filter(o => o.completed).sort((a, b) => a.updatedAt < b.updatedAt ? 1 : -1)));
   }
 
-  function formatDate(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso);
-    if (isNaN(d)) return '—';
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  }
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  // ---------- order item rows (item name / size / qty) ----------
-  const itemsList = document.getElementById('itemsList');
-
+  // ---------- order item rows ----------
+  const itemsList = $('itemsList');
   function addItemRow(item) {
     const row = document.createElement('div');
     row.className = 'item-row';
-    row.innerHTML = `
-      <input type="text" class="item-name" placeholder="Item (e.g. Singlet)" aria-label="Item name">
-      <input type="text" class="item-size" list="sizeList" placeholder="Size" aria-label="Size">
-      <input type="number" class="item-qty" min="0" inputmode="numeric" placeholder="Qty" aria-label="Quantity">
-      <button type="button" class="item-remove" aria-label="Remove item">x</button>
-    `;
+    row.innerHTML = `<input type="text" class="item-name" placeholder="Item (e.g. Singlet)" aria-label="Item name"><input type="text" class="item-size" list="sizeList" placeholder="Size" aria-label="Size"><input type="number" class="item-qty" min="0" inputmode="numeric" placeholder="Qty" aria-label="Quantity"><button type="button" class="item-remove" aria-label="Remove item">✕</button>`;
     row.querySelector('.item-name').value = (item && item.name) || '';
     row.querySelector('.item-size').value = (item && item.size) || '';
     row.querySelector('.item-qty').value = (item && item.qty) || '';
-    row.querySelector('.item-remove').addEventListener('click', () => {
-      row.remove();
-      if (!itemsList.children.length) addItemRow();
-    });
+    row.querySelector('.item-remove').addEventListener('click', () => { row.remove(); if (!itemsList.children.length) addItemRow(); });
     itemsList.appendChild(row);
   }
-  function renderItemRows(items) {
-    itemsList.innerHTML = '';
-    items.forEach(addItemRow);
-  }
   function collectItemRows() {
-    return Array.from(itemsList.querySelectorAll('.item-row')).map(row => ({
-      name: row.querySelector('.item-name').value.trim(),
-      size: row.querySelector('.item-size').value.trim(),
-      qty: row.querySelector('.item-qty').value.trim()
+    return Array.from(itemsList.querySelectorAll('.item-row')).map(r => ({
+      name: r.querySelector('.item-name').value.trim(),
+      size: r.querySelector('.item-size').value.trim(),
+      qty: r.querySelector('.item-qty').value.trim()
     })).filter(i => i.name || i.size || i.qty);
   }
-  document.getElementById('addItemBtn').addEventListener('click', () => {
-    addItemRow();
-    const last = itemsList.lastElementChild;
-    if (last) last.querySelector('.item-name').focus();
-  });
+  $('addItemBtn').addEventListener('click', () => { addItemRow(); itemsList.lastElementChild.querySelector('.item-name').focus(); });
 
-  function openDrawer(id) {
-    editingId = id || null;
-    pendingLogoFile = null; pendingLogoRemove = false;
-    pendingRefFiles = []; pendingRefRemoveIds = new Set();
-    const o = id ? orders.find(x => x.id === id) : null;
-    drawerTitle.textContent = o ? 'Edit Order' : 'New Order';
-    document.getElementById('fClient').value = o ? (o.client || '') : '';
-    document.getElementById('fStatus').value = o ? (primaryStatus(o) || 'new_client') : 'new_client';
-    const existingItems = o && Array.isArray(o.items) ? o.items : [];
-    renderItemRows(existingItems.length ? existingItems : [{ name: '', size: '', qty: '' }]);
-    const legacyEl = document.getElementById('legacyBreakdown');
-    if (o && o.breakdown && !existingItems.length) {
-      legacyEl.textContent = 'Earlier breakdown: ' + o.breakdown;
-      legacyEl.style.display = 'block';
-    } else {
-      legacyEl.style.display = 'none';
-    }
-    document.getElementById('fDeadline').value = o ? (o.deadline || '') : '';
-    document.getElementById('fTentative').checked = o ? !!o.tentative : false;
-    document.getElementById('fRush').checked = o ? !!o.rush : false;
-    document.getElementById('fNotes').value = o ? (o.notes || '') : '';
-    document.getElementById('fFileLink').value = o ? (o.fileLink || '') : '';
-    document.getElementById('fLogo').value = '';
-    document.getElementById('fRefs').value = '';
-    renderLogoMeta(o);
-    renderRefsMeta(o);
-    deleteBtn.style.display = o ? 'inline-block' : 'none';
-    const completeBtn = document.getElementById('completeBtn');
-    if (o) {
-      completeBtn.style.display = 'inline-block';
-      completeBtn.textContent = o.completed ? 'Restore to active' : 'Mark as Complete';
-    } else {
-      completeBtn.style.display = 'none';
-    }
-    overlay.classList.add('open');
-    document.getElementById('fClient').focus();
+  // ---------- thumbnail (resized in-browser, stored with the order — no file storage needed) ----------
+  function renderThumbPreview(src) {
+    $('thumbPreview').innerHTML = src ? `<img src="${escapeHtml(src)}" alt="Thumbnail preview">` : '';
+    $('thumbClear').style.display = src ? 'inline-block' : 'none';
+    $('thumbPick').textContent = src ? 'Replace image' : 'Upload image';
   }
-
-  function renderLogoMeta(o) {
-    if (o && o.logoFile && o.logoFile.url && !pendingLogoRemove) {
-      logoMeta.innerHTML = `<div class="file-current"><a href="${o.logoFile.url}" target="_blank" rel="noopener">${escapeHtml(o.logoFile.name || 'Current logo')}</a><button type="button" class="file-remove" id="removeLogoBtn">remove</button></div>`;
-      const rm = document.getElementById('removeLogoBtn');
-      if (rm) rm.addEventListener('click', () => { pendingLogoRemove = true; renderLogoMeta(null); });
-    } else {
-      logoMeta.innerHTML = pendingLogoRemove ? `<span class="upload-status">Logo will be removed on save.</span>` : '';
-    }
-  }
-
-  function renderRefsMeta(o) {
-    const existing = (o && Array.isArray(o.refFiles)) ? o.refFiles.filter(f => !pendingRefRemoveIds.has(f.path)) : [];
-    let html = existing.map(f => `<div class="file-current"><a href="${f.url}" target="_blank" rel="noopener">${escapeHtml(f.name || 'Reference')}</a><button type="button" class="file-remove" data-remove-ref="${f.path}">remove</button></div>`).join('');
-    if (pendingRefFiles.length) {
-      html += pendingRefFiles.map(f => `<div class="upload-status">Will upload "${escapeHtml(f.name)}" on save.</div>`).join('');
-    }
-    refsMeta.innerHTML = html;
-    refsMeta.querySelectorAll('[data-remove-ref]').forEach(btn => {
-      btn.addEventListener('click', () => { pendingRefRemoveIds.add(btn.getAttribute('data-remove-ref')); renderRefsMeta(o); });
+  function resizeImage(file, maxW) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      img.src = url;
     });
   }
+  $('thumbPick').addEventListener('click', () => $('fThumbFile').click());
+  $('fThumbFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try { pendingThumb = await resizeImage(f, 720); thumbTouched = true; renderThumbPreview(pendingThumb); }
+    catch (err) { alert('That file could not be read as an image. Try a JPG or PNG.'); }
+    e.target.value = '';
+  });
+  $('thumbClear').addEventListener('click', () => { pendingThumb = ''; thumbTouched = true; renderThumbPreview(''); });
 
+  // ---------- drawer ----------
+  function openDrawer(id) {
+    lastFocus = document.activeElement;
+    editingId = id || null;
+    thumbTouched = false; pendingThumb = null;
+    const o = id ? orders.find(x => x.id === id) : null;
+    $('drawerTitle').textContent = o ? 'Edit order' : 'New order';
+    $('fClient').value = o ? (o.client || '') : '';
+    $('fStatus').value = o ? (primaryStatus(o) || 'new_client') : 'new_client';
+    $('fProduction').value = o ? (o.productionDate || '') : '';
+    $('fDelivery').value = o ? deliveryOf(o) : '';
+    $('fTentative').checked = o ? !!o.tentative : false;
+    $('fRush').checked = o ? !!o.rush : false;
+    $('fFileLink').value = o ? (o.fileLink || '') : '';
+    $('fNotes').value = o ? (o.notes || '') : '';
+    renderThumbPreview(o ? (o.thumb || '') : '');
+    itemsList.innerHTML = '';
+    const existing = o && Array.isArray(o.items) ? o.items : [];
+    (existing.length ? existing : [{}]).forEach(addItemRow);
+    const legacy = $('legacyBreakdown');
+    if (o && o.breakdown && !existing.length) { legacy.textContent = 'Earlier breakdown: ' + o.breakdown; legacy.style.display = 'block'; }
+    else legacy.style.display = 'none';
+    deleteBtn.style.display = o ? 'inline-flex' : 'none';
+    const cb = $('completeBtn');
+    cb.style.display = o ? 'inline-flex' : 'none';
+    if (o) cb.textContent = o.completed ? 'Restore to active' : 'Mark as complete';
+    overlay.classList.add('open');
+    $('fClient').focus();
+  }
   function closeDrawer() {
     overlay.classList.remove('open'); editingId = null;
-    pendingLogoFile = null; pendingLogoRemove = false;
-    pendingRefFiles = []; pendingRefRemoveIds = new Set();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-
-  document.getElementById('addBtn').addEventListener('click', () => openDrawer(null));
-  document.getElementById('cancelBtn').addEventListener('click', closeDrawer);
+  addBtn.addEventListener('click', () => openDrawer(null));
+  $('cancelBtn').addEventListener('click', closeDrawer);
   overlay.addEventListener('click', e => { if (e.target === overlay) closeDrawer(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeDrawer(); });
 
-  document.getElementById('fLogo').addEventListener('change', (e) => {
-    pendingLogoFile = e.target.files && e.target.files[0] ? e.target.files[0] : null;
-    pendingLogoRemove = false;
-    if (pendingLogoFile) logoMeta.innerHTML = `<span class="upload-status">Will upload "${escapeHtml(pendingLogoFile.name)}" on save.</span>`;
-  });
-  document.getElementById('fRefs').addEventListener('change', (e) => {
-    pendingRefFiles = Array.from(e.target.files || []);
+  $('saveBtn').addEventListener('click', async () => {
+    const client = $('fClient').value.trim();
+    if (!client) { $('fClient').focus(); return; }
+    const btn = $('saveBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const items = collectItemRows();
     const existing = editingId ? orders.find(x => x.id === editingId) : null;
-    renderRefsMeta(existing);
-  });
-
-  async function uploadToStorage(file, pathPrefix) {
-    const path = `${pathPrefix}/${Date.now()}-${file.name}`;
-    const fileRef = ref(storage, path);
-    await uploadBytes(fileRef, file);
-    const url = await getDownloadURL(fileRef);
-    return { path, url, name: file.name };
-  }
-  async function deleteFromStorage(path) {
-    try { await deleteObject(ref(storage, path)); } catch (e) { console.error('Storage delete failed', e); }
-  }
-
-  document.getElementById('saveBtn').addEventListener('click', async () => {
-    const client = document.getElementById('fClient').value.trim();
-    if (!client) { document.getElementById('fClient').focus(); return; }
-    const saveBtn = document.getElementById('saveBtn');
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Saving…';
-
-    const collectedItems = collectItemRows();
-    const existing = editingId ? orders.find(x => x.id === editingId) : null;
-    let logoFile = existing ? existing.logoFile : null;
-    let refFiles = existing && Array.isArray(existing.refFiles) ? existing.refFiles.slice() : [];
-    const folderKey = editingId || ('new-' + Date.now());
-
-    if (pendingLogoRemove) {
-      if (liveMode && logoFile && logoFile.path) await deleteFromStorage(logoFile.path);
-      logoFile = null;
-    }
-    if (pendingLogoFile) {
-      if (liveMode) {
-        try { logoFile = await uploadToStorage(pendingLogoFile, `${ORDERS_COLLECTION}/${folderKey}/logo`); }
-        catch (e) { console.error('Logo upload failed', e); alert('Logo upload failed. The rest of the order will still save.'); }
-      } else {
-        alert('File uploads need a live Firebase connection — this order will save without the new logo.');
-      }
-    }
-
-    if (pendingRefRemoveIds.size) {
-      if (liveMode) { for (const p of pendingRefRemoveIds) await deleteFromStorage(p); }
-      refFiles = refFiles.filter(f => !pendingRefRemoveIds.has(f.path));
-    }
-    if (pendingRefFiles.length) {
-      if (liveMode) {
-        for (const file of pendingRefFiles) {
-          try { refFiles.push(await uploadToStorage(file, `${ORDERS_COLLECTION}/${folderKey}/refs`)); }
-          catch (e) { console.error('Reference upload failed', e); alert('One reference file failed to upload; the rest of the order will still save.'); }
-        }
-      } else {
-        alert('File uploads need a live Firebase connection — this order will save without the new references.');
-      }
-    }
-
+    const delivery = $('fDelivery').value;
     const record = {
       client,
-      statuses: [document.getElementById('fStatus').value],
-      items: collectedItems,
-      breakdown: collectedItems.length
-        ? collectedItems.map(i => `${i.qty ? i.qty + ' ' : ''}${i.name}${i.size ? ' (' + i.size + ')' : ''}`).join(' / ')
-        : (existing && existing.breakdown ? existing.breakdown : ''),
-      deadline: document.getElementById('fDeadline').value,
-      tentative: document.getElementById('fTentative').checked,
-      rush: document.getElementById('fRush').checked,
-      notes: document.getElementById('fNotes').value.trim(),
-      fileLink: document.getElementById('fFileLink').value.trim(),
-      logoFile, refFiles,
-      completed: existing ? !!existing.completed : false,
-      updatedAt: new Date().toISOString()
+      statuses: [$('fStatus').value],
+      items,
+      breakdown: items.length ? items.map(i => `${i.qty ? i.qty + ' ' : ''}${i.name}${i.size ? ' (' + i.size + ')' : ''}`).join(' / ') : (existing && existing.breakdown ? existing.breakdown : ''),
+      productionDate: $('fProduction').value,
+      deliveryDate: delivery,
+      deadline: delivery,
+      tentative: $('fTentative').checked,
+      rush: $('fRush').checked,
+      notes: $('fNotes').value.trim(),
+      fileLink: $('fFileLink').value.trim(),
+      completed: existing ? !!existing.completed : false
     };
-
-    if (liveMode) {
-      try {
-        if (editingId) await setDoc(doc(db, ORDERS_COLLECTION, editingId), record);
-        else await addDoc(collection(db, ORDERS_COLLECTION), record);
-      } catch (e) { console.error('Save failed', e); alert('Save failed — check your connection and Firestore rules, then try again.'); }
+    if (thumbTouched) record.thumb = pendingThumb || '';
+    if (editingId) await patchOrder(editingId, record);
+    else if (liveMode) {
+      try { await addDoc(collection(db, ORDERS_COLLECTION), { ...record, thumb: record.thumb || '', updatedAt: new Date().toISOString() }); }
+      catch (e) { console.error('Save failed', e); alert('Save failed — check your connection and Firestore rules, then try again.'); }
     } else {
-      if (editingId) orders = orders.map(o => o.id === editingId ? { id: editingId, ...record } : o);
-      else orders.push({ id: 'o' + Date.now(), ...record });
-      saveLocal(orders);
-      renderAll();
+      orders.push({ id: 'o' + Date.now(), ...record, thumb: record.thumb || '', updatedAt: new Date().toISOString() });
+      saveLocal(orders); renderAll();
     }
-
-    saveBtn.disabled = false;
-    saveBtn.textContent = 'Save';
+    btn.disabled = false; btn.textContent = 'Save';
     closeDrawer();
   });
 
-  deleteBtn.addEventListener('click', async () => {
-    if (!editingId) return;
-    const existing = orders.find(x => x.id === editingId);
-    if (liveMode) {
-      try {
-        if (existing) {
-          if (existing.logoFile && existing.logoFile.path) await deleteFromStorage(existing.logoFile.path);
-          if (Array.isArray(existing.refFiles)) { for (const f of existing.refFiles) await deleteFromStorage(f.path); }
-        }
-        await deleteDoc(doc(db, ORDERS_COLLECTION, editingId));
-      } catch (e) { console.error('Delete failed', e); alert('Remove failed — check your connection and try again.'); }
-    } else {
-      orders = orders.filter(o => o.id !== editingId);
-      saveLocal(orders);
-      renderAll();
-    }
+  $('completeBtn').addEventListener('click', async () => {
+    const o = orders.find(x => x.id === editingId);
+    if (!o) return;
+    await patchOrder(editingId, { completed: !o.completed });
     closeDrawer();
   });
 
-  document.getElementById('completeBtn').addEventListener('click', async () => {
-    if (!editingId) return;
-    const existing = orders.find(x => x.id === editingId);
-    if (!existing) return;
-    const newCompleted = !existing.completed;
-    const patch = { completed: newCompleted, updatedAt: new Date().toISOString() };
-    if (liveMode) {
-      try { await setDoc(doc(db, ORDERS_COLLECTION, editingId), patch, { merge: true }); }
-      catch (e) { console.error('Update failed', e); alert('Could not update — check your connection and try again.'); }
-    } else {
-      orders = orders.map(o => o.id === editingId ? { ...o, ...patch } : o);
-      saveLocal(orders);
-      renderAll();
-    }
-    closeDrawer();
+  // ---------- delete with confirmation ----------
+  function askDelete(id) {
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+    pendingDeleteId = id;
+    if (!overlay.classList.contains('open')) lastFocus = document.activeElement;
+    $('confirmText').textContent = `“${o.client || 'Untitled'}” will be removed for everyone on the team. This can’t be undone.`;
+    confirmOverlay.classList.add('open');
+    $('confirmCancel').focus();
+  }
+  function closeConfirm() {
+    confirmOverlay.classList.remove('open'); pendingDeleteId = null;
+    if (!overlay.classList.contains('open') && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  deleteBtn.addEventListener('click', () => { if (editingId) askDelete(editingId); });
+  $('confirmCancel').addEventListener('click', closeConfirm);
+  confirmOverlay.addEventListener('click', e => { if (e.target === confirmOverlay) closeConfirm(); });
+  $('confirmOk').addEventListener('click', async () => {
+    const id = pendingDeleteId;
+    if (!id) return;
+    await removeOrder(id);
+    confirmOverlay.classList.remove('open'); pendingDeleteId = null;
+    if (overlay.classList.contains('open')) closeDrawer();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (confirmOverlay.classList.contains('open')) closeConfirm();
+    else if (overlay.classList.contains('open')) closeDrawer();
   });
 
-  [searchInput, statusFilter].forEach(el => {
-    el.addEventListener('input', renderBoard);
-    el.addEventListener('change', renderBoard);
-  });
-  document.getElementById('showCompleted').addEventListener('change', renderBoard);
+  [searchInput, statusFilter].forEach(el => { el.addEventListener('input', renderBoard); el.addEventListener('change', renderBoard); });
+  $('showCompleted').addEventListener('change', renderBoard);
 
   init();
 </script>
