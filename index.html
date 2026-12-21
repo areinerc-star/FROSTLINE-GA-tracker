@@ -59,7 +59,7 @@
   .legend a { color: var(--stone); }
 
   /* ---------- board ---------- */
-  .board { max-width: 1560px; margin: 0 auto; padding: 0.4rem 1.5rem 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(248px, 1fr)); gap: 1rem; align-items: start; }
+  .board { max-width: 1560px; margin: 0 auto; padding: 0.4rem 1.5rem 3rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.1rem; align-items: stretch; }
   .col { background: var(--panel); border-radius: 10px; padding: 0.7rem; border: 2px solid transparent; transition: border-color 0.18s var(--ease), background 0.18s var(--ease); min-width: 0; }
   .col.drop-over { border-color: var(--ink); background: #ECECE7; }
   .col-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0 0.25rem; background: none; border: none; cursor: pointer; color: var(--ink); text-align: left; }
@@ -84,14 +84,19 @@
   .thumb.empty { display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, #F1F1EE, #F1F1EE 10px, #EAEAE6 10px, #EAEAE6 20px); }
   .thumb.empty svg { height: 56%; width: auto; opacity: 0.18; }
   .thumb.empty svg path { fill: var(--ink); }
-  .rush-tag { position: absolute; left: 8px; top: 8px; background: var(--ink); color: #fff; font-family: "Antonio", sans-serif; font-weight: 700; letter-spacing: 0.06em; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; }
+  .tags { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 64px); }
+  .status-tag { font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.74rem; padding: 0.2rem 0.6rem; border-radius: 4px; background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .status-tag.s-production { background: var(--ink); color: #fff; }
+  .status-tag.s-revise { border-width: 2px; }
+  .status-tag.s-completed { background: #E3E3DE; border-color: #B5B5AD; color: var(--soft); }
+  .rush-tag { background: var(--ink); color: #fff; font-family: "Antonio", sans-serif; font-weight: 700; letter-spacing: 0.06em; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; }
   .card-del { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,0.94); color: var(--ink); cursor: pointer; opacity: 0; transition: opacity 0.18s var(--ease), background 0.18s, color 0.18s; }
   .card:hover .card-del, .card:focus-within .card-del { opacity: 1; }
   .card-del:hover { background: var(--red); color: #fff; border-color: var(--red); }
   @media (hover: none) { .card-del { opacity: 1; } }
   .card-del svg { width: 18px; height: 18px; }
-  .card-body { padding: 0.75rem 0.9rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
-  .card-title { font-size: 1.3rem; line-height: 1.05; text-transform: none; margin: 0; word-break: break-word; }
+  .card-body { padding: 0.85rem 1rem 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+  .card-title { font-size: 1.55rem; line-height: 1.05; text-transform: none; margin: 0; word-break: break-word; }
   .dates { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; line-height: 1.2; padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--soft); }
   .chip b { font-family: "Antonio", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.7rem; color: var(--ink); }
@@ -102,15 +107,25 @@
   .note-flag { flex: 0 0 12px; width: 12px; height: 12px; margin-top: 0.25rem; }
   .note-text { white-space: pre-wrap; word-break: break-word; }
   .card-items { display: flex; flex-direction: column; gap: 0.15rem; }
-  .card-item { display: grid; grid-template-columns: 1fr auto auto; gap: 0.6rem; font-size: 0.85rem; border-bottom: 1px dotted var(--line); padding-bottom: 0.15rem; }
+  .card-item { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; font-size: 0.95rem; border-bottom: 1px dotted var(--line); padding-bottom: 0.15rem; }
   .card-item .ci-size { min-width: 2.2rem; text-align: right; color: var(--soft); }
   .card-item .ci-qty { min-width: 2rem; text-align: right; font-weight: 700; }
   .card-total { font-size: 0.78rem; color: var(--soft); text-align: right; }
   .card-breakdown { font-size: 0.85rem; color: var(--soft); }
-  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  .card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
   .file-chip { font-size: 0.82rem; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; }
   .move { min-height: 36px; font-family: inherit; font-size: 0.8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); padding: 0.2rem 0.4rem; max-width: 100%; }
-  .updated { font-size: 0.72rem; color: var(--stone); }
+  .updated { font-size: 0.74rem; color: var(--stone); }
+  .drive-btn { display: flex; align-items: center; justify-content: center; gap: 0.55rem; width: 100%; min-height: 50px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 1rem; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+  .drive-btn:hover { background: var(--ink); color: #fff; }
+  .drive-btn svg { width: 20px; height: 20px; flex: none; }
+  .tabs { max-width: 1560px; margin: 0 auto; padding: 0.5rem 1.5rem 0.2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .tab { min-height: 44px; padding: 0.4rem 0.95rem; display: inline-flex; align-items: center; gap: 0.55rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; color: var(--ink); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+  .tab .n { font-size: 0.78rem; background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 0.5rem; }
+  .tab:hover { border-color: var(--ink); }
+  .tab[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tab[aria-pressed="true"] .n { background: #fff; color: var(--ink); }
+  .tab.drop-over { outline: 2px dashed var(--ink); outline-offset: 2px; }
 
   .empty-state { grid-column: 1 / -1; text-align: center; padding: 3.5rem 1rem; color: var(--stone); }
   .empty-state .display { font-size: 1.5rem; color: var(--soft); margin-bottom: 0.4rem; }
@@ -130,7 +145,7 @@
   .field-row .field { flex: 1; min-width: 0; }
   .help { font-size: 0.8rem; color: var(--stone); margin-top: 0.25rem; }
   .items-list { display: flex; flex-direction: column; gap: 0.45rem; }
-  .item-row { display: grid; grid-template-columns: 1fr 84px 66px 44px; gap: 0.4rem; align-items: center; }
+  .item-row { display: grid; grid-template-columns: 1fr 76px 44px; gap: 0.4rem; align-items: center; }
   .item-row input { min-width: 0; }
   .item-remove { min-height: 44px; background: var(--bg); color: var(--soft); border: 1px solid #CFCFC8; border-radius: 6px; cursor: pointer; font-weight: 700; }
   .item-remove:hover { color: var(--red); border-color: var(--red); }
@@ -158,8 +173,7 @@
   @media (max-width: 560px) {
     .topbar-inner, .toolbar, .legend, .board, footer { padding-left: 1rem; padding-right: 1rem; }
     .board { grid-template-columns: 1fr; }
-    .item-row { grid-template-columns: 1fr 1fr 44px; }
-    .item-row .item-name { grid-column: 1 / -1; }
+    .tabs { padding-left: 1rem; padding-right: 1rem; }
     .field-row { flex-direction: column; gap: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -181,21 +195,13 @@
 
 <div class="toolbar">
   <input type="search" class="search" id="searchInput" placeholder="Search by client…" aria-label="Search orders">
-  <select class="filter" id="statusFilter" aria-label="Filter by status">
-    <option value="">All statuses</option>
-    <option value="new_client">New Client</option>
-    <option value="proposing">Proposing Design</option>
-    <option value="mockup">For Mock Up</option>
-    <option value="revise">Request Revision</option>
-    <option value="production">For Production</option>
-  </select>
-  <label class="check"><input type="checkbox" id="showCompleted"> Show completed</label>
   <button class="btn-add" id="addBtn">+ New order</button>
 </div>
+<nav class="tabs" id="tabs" aria-label="Filter by status"></nav>
 <div class="legend">
   <span><span class="dot red"></span>Delivery within 3 days or overdue</span>
   <span><span class="dot orange"></span>Production within 3 days or overdue</span>
-  <span>Drag a card to another column to change its status.</span>
+  <span>Drag a card onto a status tab above to change its status.</span>
   <a href="https://frostline-order-intake.vercel.app/" target="_blank" rel="noopener">Intake form ↗</a>
   <a href="https://frostline-tracker-htz1.vercel.app/" target="_blank" rel="noopener">Production tracker ↗</a>
 </div>
@@ -256,10 +262,6 @@
       <div class="legacy-breakdown" id="legacyBreakdown" style="display:none;"></div>
       <div class="items-list" id="itemsList"></div>
       <button type="button" class="btn-add-item" id="addItemBtn">+ Add item</button>
-      <datalist id="sizeList">
-        <option value="XS"><option value="S"><option value="M"><option value="L">
-        <option value="XL"><option value="2XL"><option value="3XL"><option value="4XL">
-      </datalist>
     </div>
 
     <div class="field">
@@ -331,11 +333,11 @@
   let orders = [];
   let editingId = null, pendingDeleteId = null, lastFocus = null;
   let pendingThumb = null, thumbTouched = false;
-  const collapsed = new Set();
+  let activeFilter = '';
 
   const $ = id => document.getElementById(id);
   const banner = $('syncBanner'), board = $('board'), kpis = $('kpis'), footerNote = $('footerNote');
-  const searchInput = $('searchInput'), statusFilter = $('statusFilter'), overlay = $('overlay');
+  const searchInput = $('searchInput'), tabsEl = $('tabs'), overlay = $('overlay');
   const confirmOverlay = $('confirmOverlay'), deleteBtn = $('deleteBtn'), addBtn = $('addBtn');
 
   function showBanner(text, warn) { banner.textContent = text; banner.classList.add('show'); banner.classList.toggle('warn', !!warn); }
@@ -439,7 +441,7 @@
   function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
   // ---------- render ----------
-  function renderAll() { renderKpis(); renderBoard(); }
+  function renderAll() { renderKpis(); renderTabs(); renderBoard(); }
   function renderKpis() {
     const active = orders.filter(o => !o.completed);
     const red = active.filter(o => urgency(o).delivery).length;
@@ -456,6 +458,13 @@
   const ICON_FLAG = '<svg class="note-flag" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12.5a.5.5 0 0 1 .4.8l-3.3 4.4a.5.5 0 0 0 0 .6l3.3 4.4a.5.5 0 0 1-.4.8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICON_MARK = '<svg viewBox="0 0 177 228" aria-hidden="true"><path d="M0.0 146.0 L0.0 165.8 L1.2 167.8 L75.5 217.8 L88.0 227.8 L176.8 167.8 L176.2 145.0 L88.2 204.0 L1.5 145.0Z M0.0 55.0 L1.0 116.5 L88.2 176.8 L176.8 116.8 L176.2 55.0 L158.0 67.2 L158.0 105.5 L88.2 153.0 L19.8 106.5 L19.8 67.2Z M88.0 0.0 L79.0 9.2 L78.5 46.0 L46.5 24.0 L45.0 24.2 L45.0 44.5 L79.0 70.2 L79.0 103.5 L77.2 104.0 L46.5 82.0 L45.0 82.2 L45.0 101.5 L88.5 133.8 L131.8 102.5 L131.8 82.2 L130.2 82.0 L113.5 95.0 L98.8 103.5 L98.8 69.2 L131.8 45.5 L131.8 24.2 L99.2 46.0 L98.8 10.2Z"/></svg>';
 
+  const ICON_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  function safeUrl(u) { u = (u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+  function linkLabel(u) {
+    try { const host = new URL(u).hostname; if (/google\.com$/.test(host)) return 'Open on Google Drive'; if (/dropbox/.test(host)) return 'Open on Dropbox'; } catch (e) {}
+    return 'Open design file';
+  }
+
   function chip(label, dateStr, days, hot, cls) {
     if (!dateStr) return '';
     const c = hot ? cls : '';
@@ -471,40 +480,39 @@
     card.tabIndex = 0;
     card.setAttribute('aria-label', `Edit ${o.client}`);
 
-    const items = Array.isArray(o.items) ? o.items.filter(i => i && (i.name || i.size || i.qty)) : [];
+    const items = Array.isArray(o.items) ? o.items.filter(i => i && (i.name || i.qty)) : [];
     let itemsHtml = '';
     if (items.length) {
       const total = items.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0);
-      itemsHtml = '<div class="card-items">' + items.map(i => `<div class="card-item"><span>${escapeHtml(i.name || '—')}</span><span class="ci-size">${escapeHtml(i.size || '')}</span><span class="ci-qty">${escapeHtml(String(i.qty || ''))}</span></div>`).join('') + '</div>' + (total ? `<div class="card-total">Total ${total} pcs</div>` : '');
+      itemsHtml = '<div class="card-items">' + items.map(i => `<div class="card-item"><span>${escapeHtml(i.name || '—')}</span><span class="ci-qty">${escapeHtml(String(i.qty || ''))}</span></div>`).join('') + '</div>' + (total ? `<div class="card-total">Total ${total} pcs</div>` : '');
     } else if (o.breakdown) itemsHtml = `<div class="card-breakdown">${escapeHtml(o.breakdown)}</div>`;
 
     const dd = deliveryOf(o);
     const dates = chip('Produce', o.productionDate, u.pd, u.production, 'orange') + chip('Deliver', dd, u.dd, u.delivery, 'red');
+    const statusKey = o.completed ? 'completed' : (primaryStatus(o) || 'new_client');
+    const statusLabel = o.completed ? 'Completed' : (STATUS_LABELS[statusKey] || '');
+    const tags = `<div class="tags"><span class="status-tag s-${statusKey}">${escapeHtml(statusLabel)}</span>${o.rush ? '<span class="rush-tag">RUSH</span>' : ''}</div>`;
+    const del = `<button type="button" class="card-del" aria-label="Delete ${escapeHtml(o.client)}">${ICON_TRASH}</button>`;
     const thumb = o.thumb
-      ? `<div class="thumb"><img src="${escapeHtml(o.thumb)}" alt="${escapeHtml(o.client)} design" loading="lazy" draggable="false"></div>`
-      : `<div class="thumb empty">${ICON_MARK}</div>`;
+      ? `<div class="thumb"><img src="${escapeHtml(o.thumb)}" alt="${escapeHtml(o.client)} design" loading="lazy" draggable="false">${tags}${del}</div>`
+      : `<div class="thumb empty">${ICON_MARK}${tags}${del}</div>`;
     const opts = STATUS_ORDER.map(k => `<option value="${k}"${k === primaryStatus(o) && !o.completed ? ' selected' : ''}>${STATUS_LABELS[k]}</option>`).join('') + `<option value="completed"${o.completed ? ' selected' : ''}>Completed</option>`;
+    const link = safeUrl(o.fileLink);
+    const linkHtml = link ? `<a class="drive-btn" href="${escapeHtml(link)}" target="_blank" rel="noopener">${ICON_EXT}${linkLabel(link)}</a>` : '';
 
     card.innerHTML = `
       ${thumb}
-      ${o.rush ? '<span class="rush-tag">RUSH</span>' : ''}
-      <button type="button" class="card-del" aria-label="Delete ${escapeHtml(o.client)}">${ICON_TRASH}</button>
       <div class="card-body">
         <h3 class="card-title display">${escapeHtml(o.client || 'Untitled')}</h3>
         ${dates ? `<div class="dates">${dates}</div>` : ''}
         ${o.notes ? `<div class="card-note">${ICON_FLAG}<span class="note-text">${escapeHtml(o.notes)}</span></div>` : ''}
         ${itemsHtml}
+        ${linkHtml}
         <div class="card-foot">
-          ${o.fileLink ? `<a class="file-chip" href="${escapeHtml(o.fileLink)}" target="_blank" rel="noopener">${ICON_CLIP}Design file</a>` : '<span></span>'}
+          <span class="updated">Updated ${fmt(o.updatedAt)}</span>
           <select class="move" aria-label="Move ${escapeHtml(o.client)} to">${opts}</select>
         </div>
-        <div class="updated">Updated ${fmt(o.updatedAt)}</div>
       </div>`;
-
-    const thumbBox = card.querySelector('.thumb');
-    const rush = card.querySelector('.rush-tag');
-    if (rush) thumbBox.appendChild(rush);
-    thumbBox.appendChild(card.querySelector('.card-del'));
 
     card.addEventListener('click', e => { if (!e.target.closest('.card-del, .move, a')) openDrawer(o.id); });
     card.addEventListener('keydown', e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(o.id); } });
@@ -515,51 +523,50 @@
     return card;
   }
 
-  function buildCol(key, label, list) {
-    const col = document.createElement('section');
-    col.className = 'col' + (collapsed.has(key) ? ' collapsed' : '');
-    col.dataset.col = key;
-    col.innerHTML = `<button type="button" class="col-head" aria-expanded="${!collapsed.has(key)}"><span class="col-name"><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${escapeHtml(label)}</span><span class="col-count">${list.length}</span></button><div class="col-cards"></div>`;
-    const wrap = col.querySelector('.col-cards');
-    if (list.length) list.forEach(o => wrap.appendChild(buildCard(o)));
-    else wrap.innerHTML = '<div class="col-empty">Drop an order here</div>';
-    col.querySelector('.col-head').addEventListener('click', e => {
-      const now = col.classList.toggle('collapsed');
-      now ? collapsed.add(key) : collapsed.delete(key);
-      e.currentTarget.setAttribute('aria-expanded', String(!now));
+  const TAB_DEFS = [{ key: '', label: 'All' }, ...STATUS_ORDER.map(k => ({ key: k, label: STATUS_LABELS[k] })), { key: 'completed', label: 'Completed' }];
+  function countFor(key) {
+    return orders.filter(o => key === 'completed' ? !!o.completed : (!o.completed && (!key || primaryStatus(o) === key))).length;
+  }
+  function renderTabs() {
+    tabsEl.innerHTML = '';
+    TAB_DEFS.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.dataset.key = t.key;
+      b.setAttribute('aria-pressed', String(activeFilter === t.key));
+      b.innerHTML = `${escapeHtml(t.label)}<span class="n">${countFor(t.key)}</span>`;
+      b.addEventListener('click', () => { activeFilter = t.key; renderTabs(); renderBoard(); });
+      if (t.key !== '') {
+        b.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; b.classList.add('drop-over'); });
+        b.addEventListener('dragleave', () => b.classList.remove('drop-over'));
+        b.addEventListener('drop', e => {
+          e.preventDefault(); b.classList.remove('drop-over');
+          const o = orders.find(x => x.id === e.dataTransfer.getData('text/plain'));
+          if (!o) return;
+          const same = t.key === 'completed' ? !!o.completed : (!o.completed && primaryStatus(o) === t.key);
+          if (!same) moveTo(o.id, t.key);
+        });
+      }
+      tabsEl.appendChild(b);
     });
-    col.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; col.classList.add('drop-over'); });
-    col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drop-over'); });
-    col.addEventListener('drop', e => {
-      e.preventDefault(); col.classList.remove('drop-over');
-      const id = e.dataTransfer.getData('text/plain');
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      const same = key === 'completed' ? !!o.completed : (!o.completed && primaryStatus(o) === key);
-      if (!same) moveTo(id, key);
-    });
-    return col;
   }
 
   function renderBoard() {
     const q = searchInput.value.trim().toLowerCase();
-    const sf = statusFilter.value;
-    const showDone = $('showCompleted').checked;
+    const sf = activeFilter;
     const filtered = orders.filter(o => {
-      if (!showDone && o.completed) return false;
-      if (sf && primaryStatus(o) !== sf) return false;
+      if (sf === 'completed') { if (!o.completed) return false; }
+      else { if (o.completed) return false; if (sf && primaryStatus(o) !== sf) return false; }
       if (q && !(o.client || '').toLowerCase().includes(q)) return false;
       return true;
     });
     board.innerHTML = '';
     if (!filtered.length) {
-      board.innerHTML = '<div class="empty-state"><div class="display">No orders match</div><div>Clear the search or filter, or add a new order.</div></div>';
+      board.innerHTML = '<div class="empty-state"><div class="display">No orders here</div><div>Pick another tab, clear the search, or add a new order.</div></div>';
       return;
     }
     const byUrgency = (a, b) => sortKey(a) - sortKey(b) || (a.updatedAt < b.updatedAt ? 1 : -1);
-    const active = filtered.filter(o => !o.completed);
-    (sf ? [sf] : STATUS_ORDER).forEach(k => board.appendChild(buildCol(k, STATUS_LABELS[k], active.filter(o => primaryStatus(o) === k).sort(byUrgency))));
-    if (showDone) board.appendChild(buildCol('completed', 'Completed', filtered.filter(o => o.completed).sort((a, b) => a.updatedAt < b.updatedAt ? 1 : -1)));
+    const byRecent = (a, b) => a.updatedAt < b.updatedAt ? 1 : -1;
+    filtered.sort(sf === 'completed' ? byRecent : byUrgency).forEach(o => board.appendChild(buildCard(o)));
   }
 
   // ---------- order item rows ----------
@@ -567,9 +574,8 @@
   function addItemRow(item) {
     const row = document.createElement('div');
     row.className = 'item-row';
-    row.innerHTML = `<input type="text" class="item-name" placeholder="Item (e.g. Singlet)" aria-label="Item name"><input type="text" class="item-size" list="sizeList" placeholder="Size" aria-label="Size"><input type="number" class="item-qty" min="0" inputmode="numeric" placeholder="Qty" aria-label="Quantity"><button type="button" class="item-remove" aria-label="Remove item">✕</button>`;
+    row.innerHTML = `<input type="text" class="item-name" placeholder="Item (e.g. Singlet)" aria-label="Item name"><input type="number" class="item-qty" min="0" inputmode="numeric" placeholder="Qty" aria-label="Quantity"><button type="button" class="item-remove" aria-label="Remove item">✕</button>`;
     row.querySelector('.item-name').value = (item && item.name) || '';
-    row.querySelector('.item-size').value = (item && item.size) || '';
     row.querySelector('.item-qty').value = (item && item.qty) || '';
     row.querySelector('.item-remove').addEventListener('click', () => { row.remove(); if (!itemsList.children.length) addItemRow(); });
     itemsList.appendChild(row);
@@ -577,9 +583,8 @@
   function collectItemRows() {
     return Array.from(itemsList.querySelectorAll('.item-row')).map(r => ({
       name: r.querySelector('.item-name').value.trim(),
-      size: r.querySelector('.item-size').value.trim(),
       qty: r.querySelector('.item-qty').value.trim()
-    })).filter(i => i.name || i.size || i.qty);
+    })).filter(i => i.name || i.qty);
   }
   $('addItemBtn').addEventListener('click', () => { addItemRow(); itemsList.lastElementChild.querySelector('.item-name').focus(); });
 
@@ -666,7 +671,7 @@
       client,
       statuses: [$('fStatus').value],
       items,
-      breakdown: items.length ? items.map(i => `${i.qty ? i.qty + ' ' : ''}${i.name}${i.size ? ' (' + i.size + ')' : ''}`).join(' / ') : (existing && existing.breakdown ? existing.breakdown : ''),
+      breakdown: items.length ? items.map(i => `${i.qty ? i.qty + ' ' : ''}${i.name}`).join(' / ') : (existing && existing.breakdown ? existing.breakdown : ''),
       productionDate: $('fProduction').value,
       deliveryDate: delivery,
       deadline: delivery,
@@ -726,8 +731,7 @@
     else if (overlay.classList.contains('open')) closeDrawer();
   });
 
-  [searchInput, statusFilter].forEach(el => { el.addEventListener('input', renderBoard); el.addEventListener('change', renderBoard); });
-  $('showCompleted').addEventListener('change', renderBoard);
+  searchInput.addEventListener('input', renderBoard);
 
   init();
 </script>
