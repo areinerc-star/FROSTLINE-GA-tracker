@@ -80,7 +80,8 @@
   .card.urgent-production { background: var(--orange-bg); border-color: var(--orange-line); border-left-color: var(--orange); }
   .card.done { opacity: 0.6; }
   .thumb { position: relative; aspect-ratio: 16 / 10; background: var(--panel); overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .thumb:not(.empty) { aspect-ratio: auto; background: #fff; }
+  .thumb img { width: 100%; height: auto; max-height: 560px; object-fit: contain; display: block; pointer-events: none; }
   .thumb.empty { display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, #F1F1EE, #F1F1EE 10px, #EAEAE6 10px, #EAEAE6 20px); }
   .thumb.empty svg { height: 56%; width: auto; opacity: 0.18; }
   .thumb.empty svg path { fill: var(--ink); }
@@ -154,7 +155,7 @@
   .legacy-breakdown { font-size: 0.82rem; color: var(--stone); margin-bottom: 0.5rem; }
   .thumb-edit { display: flex; gap: 0.8rem; align-items: center; }
   .thumb-preview { width: 128px; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; flex: none; }
-  .thumb-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .thumb-actions { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
   .link-btn { background: none; border: none; padding: 0; min-height: 32px; font-size: 0.88rem; text-decoration: underline; cursor: pointer; color: var(--ink); }
   .check-line { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; min-height: 32px; }
