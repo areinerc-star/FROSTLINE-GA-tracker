@@ -155,6 +155,19 @@
   .cloth-empty { color: var(--stone); font-size: 0.88rem; }
   .cloth-add { display: flex; gap: 0.5rem; }
   .cloth-add input { flex: 1; min-width: 0; }
+  .rte-bar { display: flex; gap: 0.35rem; margin-bottom: 0.4rem; }
+  .rte-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #CFCFC8; border-radius: 6px; background: var(--bg); color: var(--ink); cursor: pointer; font-family: "Times New Roman", serif; font-size: 1.15rem; line-height: 1; padding: 0; }
+  .rte-btn:hover { border-color: var(--ink); }
+  .rte-btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .rte-btn svg { width: 20px; height: 20px; }
+  .rte { min-height: 120px; padding: 0.6rem 0.75rem; border: 1px solid #CFCFC8; border-radius: 6px; background: var(--bg); font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .rte:empty::before { content: attr(data-placeholder); color: #8A8A82; pointer-events: none; }
+  .rte ul, .rte ol { margin: 0.2rem 0; padding-left: 1.4rem; }
+  .note-rich { font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .note-rich ul, .note-rich ol { margin: 0.15rem 0; padding-left: 1.2rem; }
+  .note-rich li { margin: 0.1rem 0; }
+  .note-rich s { text-decoration: line-through; }
+  .note-rich p, .note-rich div { margin: 0; }
   .tabs { max-width: 1560px; margin: 0 auto; padding: 0.5rem 1.5rem 0.2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .tab { min-height: 44px; padding: 0.4rem 0.95rem; display: inline-flex; align-items: center; gap: 0.55rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; color: var(--ink); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
   .tab .n { font-size: 0.78rem; background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 0.5rem; }
@@ -315,8 +328,14 @@
     </div>
 
     <div class="field">
-      <label class="display" for="fNotes">Notes / flag</label>
-      <textarea id="fNotes" placeholder="First line = heading (bold italic). Each line under it = a bullet."></textarea>
+      <span class="lbl-d display" id="notesLabel">Notes / flag</span>
+      <div class="rte-bar" role="toolbar" aria-label="Format notes">
+        <button type="button" class="rte-btn" data-cmd="bold" aria-pressed="false" aria-label="Bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button type="button" class="rte-btn" data-cmd="italic" aria-pressed="false" aria-label="Italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button type="button" class="rte-btn" data-cmd="strikeThrough" aria-pressed="false" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
+        <button type="button" class="rte-btn" data-cmd="insertUnorderedList" aria-pressed="false" aria-label="Bullet list" title="Bullet list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="7" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="17" r="1.3" fill="currentColor"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button>
+      </div>
+      <div class="rte" id="fNotes" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="notesLabel" data-placeholder="Anything the artist needs to know"></div>
     </div>
 
     <div class="drawer-actions">
@@ -560,6 +579,47 @@
     return `<div class="card-note"><div class="note-head">${ICON_FLAG}Notes</div>${head}${list}</div>`;
   }
 
+  // ---------- rich notes (bold / italic / strikethrough / bullets) ----------
+  const NOTE_TAGS = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', S: 's', STRIKE: 's', DEL: 's', U: 'u', UL: 'ul', OL: 'ol', LI: 'li', BR: 'br', DIV: 'div', P: 'p' };
+  function sanitizeNotes(html) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');   // inert: nothing runs or loads
+    const walk = node => {
+      let out = '';
+      node.childNodes.forEach(n => {
+        if (n.nodeType === 3) out += escapeHtml(n.nodeValue);
+        else if (n.nodeType === 1) {
+          if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+          const t = NOTE_TAGS[n.tagName], inner = walk(n);
+          out += !t ? inner : t === 'br' ? '<br>' : `<${t}>${inner}</${t}>`;
+        }
+      });
+      return out;
+    };
+    return walk(doc.body);
+  }
+  function htmlToPlain(html) {
+    const d = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+    d.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+    d.querySelectorAll('li').forEach(li => li.prepend('\n- '));
+    d.querySelectorAll('div,p,ul,ol').forEach(el => el.prepend('\n'));
+    return d.body.textContent.replace(/\n{2,}/g, '\n').trim();
+  }
+  function legacyToHtml(text) {
+    const marker = /^(?:[-•*·]+|\d+[.)])\s+/;
+    const raw = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!raw.length) return '';
+    const hasHeading = !marker.test(raw[0]);
+    const bullets = (hasHeading ? raw.slice(1) : raw).map(l => l.replace(marker, ''));
+    return (hasHeading ? `<b><i>${escapeHtml(raw[0])}</i></b>` : '') + (bullets.length ? `<ul>${bullets.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : '');
+  }
+  function notesForEditor(o) { return o && typeof o.notesHtml === 'string' ? sanitizeNotes(o.notesHtml) : legacyToHtml(o && o.notes); }
+  function noteBlock(o) {
+    if (typeof o.notesHtml !== 'string') return noteHtml(o.notes);
+    const clean = sanitizeNotes(o.notesHtml);
+    if (!htmlToPlain(clean)) return '';
+    return `<div class="card-note"><div class="note-head">${ICON_FLAG}Notes</div><div class="note-rich">${clean}</div></div>`;
+  }
+
   function chip(label, dateStr, days, hot, cls) {
     if (!dateStr) return '';
     const c = hot ? cls : '';
@@ -609,7 +669,7 @@
       <div class="card-body">
         <h3 class="card-title display">${escapeHtml(o.client || 'Untitled')}</h3>
         ${dates ? `<div class="dates">${dates}</div>` : ''}
-        ${noteHtml(o.notes)}
+        ${noteBlock(o)}
         ${itemsHtml}
         ${linkHtml}
         <div class="card-foot">
@@ -760,7 +820,7 @@
     $('fTentative').checked = o ? !!o.tentative : false;
     $('fRush').checked = o ? !!o.rush : false;
     $('fFileLink').value = o ? (o.fileLink || '') : '';
-    $('fNotes').value = o ? (o.notes || '') : '';
+    $('fNotes').innerHTML = o ? notesForEditor(o) : '';
     renderThumbPreview(o ? (o.thumb || '') : '');
     itemsList.innerHTML = '';
     const existing = o && Array.isArray(o.items) ? o.items : [];
@@ -792,6 +852,8 @@
     items.forEach(i => addClothType(i.cloth));
     const existing = editingId ? orders.find(x => x.id === editingId) : null;
     const delivery = $('fDelivery').value;
+    const notesPlain = htmlToPlain(sanitizeNotes($('fNotes').innerHTML));
+    const notesClean = notesPlain ? sanitizeNotes($('fNotes').innerHTML) : '';
     const record = {
       client,
       statuses: [$('fStatus').value],
@@ -802,7 +864,8 @@
       deadline: delivery,
       tentative: $('fTentative').checked,
       rush: $('fRush').checked,
-      notes: $('fNotes').value.trim(),
+      notes: notesPlain,
+      notesHtml: notesClean,
       fileLink: $('fFileLink').value.trim(),
       completed: existing ? !!existing.completed : false
     };
@@ -868,6 +931,23 @@
   const submitCloth = () => { addClothType($('clothNew').value); $('clothNew').value = ''; $('clothNew').focus(); };
   $('clothAddBtn').addEventListener('click', submitCloth);
   $('clothNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCloth(); } });
+
+  const rteBtns = Array.from(document.querySelectorAll('.rte-btn'));
+  const editor = $('fNotes');
+  rteBtns.forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());           // keep the text selection
+    b.addEventListener('click', () => { editor.focus(); document.execCommand('styleWithCSS', false, false); document.execCommand(b.dataset.cmd); syncRte(); });
+  });
+  function syncRte() {
+    const inside = editor.contains(document.getSelection().anchorNode);
+    rteBtns.forEach(b => { let on = false; try { on = inside && document.queryCommandState(b.dataset.cmd); } catch (e) {} b.setAttribute('aria-pressed', String(!!on)); });
+  }
+  document.addEventListener('selectionchange', syncRte);
+  editor.addEventListener('paste', e => {
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t);
+  });
 
   init();
 </script>
