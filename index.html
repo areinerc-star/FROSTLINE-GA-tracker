@@ -107,7 +107,8 @@
   .card-note { border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--card); padding: 0.6rem 0.75rem 0.65rem; }
   .note-head { display: flex; align-items: center; gap: 0.4rem; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; margin-bottom: 0.3rem; }
   .note-flag { flex: 0 0 13px; width: 13px; height: 13px; }
-  .note-list { margin: 0; padding-left: 1.1rem; font-size: 0.95rem; line-height: 1.45; font-weight: 700; }
+  .note-title { margin: 0 0 0.2rem; font-size: 1.02rem; line-height: 1.35; font-weight: 700; font-style: italic; word-break: break-word; }
+  .note-list { margin: 0; padding-left: 1.2rem; font-size: 0.95rem; line-height: 1.45; font-weight: 400; }
   .note-list li { margin: 0.12rem 0; padding-left: 0.1rem; word-break: break-word; }
   .note-text { margin: 0; font-size: 0.95rem; line-height: 1.45; font-weight: 700; white-space: pre-wrap; word-break: break-word; }
   .card-items { display: flex; flex-direction: column; gap: 0.15rem; }
@@ -315,7 +316,7 @@
 
     <div class="field">
       <label class="display" for="fNotes">Notes / flag</label>
-      <textarea id="fNotes" placeholder="One note per line — each line shows as a bullet on the card"></textarea>
+      <textarea id="fNotes" placeholder="First line = heading (bold italic). Each line under it = a bullet."></textarea>
     </div>
 
     <div class="drawer-actions">
@@ -547,12 +548,16 @@
   }
 
   function noteHtml(text) {
-    const lines = String(text || '').split(/\r?\n/).map(l => l.trim().replace(/^(?:[-•*·]+|\d+[.)])\s*/, '')).filter(Boolean);
-    if (!lines.length) return '';
-    const body = lines.length === 1
-      ? `<p class="note-text">${escapeHtml(lines[0])}</p>`
-      : `<ul class="note-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`;
-    return `<div class="card-note"><div class="note-head">${ICON_FLAG}Notes</div>${body}</div>`;
+    const marker = /^(?:[-•*·]+|\d+[.)])\s+/;
+    const raw = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!raw.length) return '';
+    // First line is the heading (bold italic) unless the writer already started with a bullet marker.
+    const hasHeading = !marker.test(raw[0]);
+    const heading = hasHeading ? raw[0] : '';
+    const bullets = (hasHeading ? raw.slice(1) : raw).map(l => l.replace(marker, ''));
+    const head = heading ? `<p class="note-title">${escapeHtml(heading)}</p>` : '';
+    const list = bullets.length ? `<ul class="note-list">${bullets.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : '';
+    return `<div class="card-note"><div class="note-head">${ICON_FLAG}Notes</div>${head}${list}</div>`;
   }
 
   function chip(label, dateStr, days, hot, cls) {
