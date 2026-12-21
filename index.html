@@ -59,7 +59,7 @@
   .legend a { color: var(--stone); }
 
   /* ---------- board ---------- */
-  .board { max-width: 1560px; margin: 0 auto; padding: 0.4rem 1.5rem 3rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.1rem; align-items: stretch; }
+  .board { max-width: 1560px; margin: 0 auto; padding: 0.4rem 1.5rem 3rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); grid-auto-rows: 8px; column-gap: 1.1rem; row-gap: 0; align-items: start; }
   .col { background: var(--panel); border-radius: 10px; padding: 0.7rem; border: 2px solid transparent; transition: border-color 0.18s var(--ease), background 0.18s var(--ease); min-width: 0; }
   .col.drop-over { border-color: var(--ink); background: #ECECE7; }
   .col-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0 0.25rem; background: none; border: none; cursor: pointer; color: var(--ink); text-align: left; }
@@ -168,6 +168,12 @@
   .note-rich li { margin: 0.1rem 0; }
   .note-rich s { text-decoration: line-through; }
   .note-rich p, .note-rich div { margin: 0; }
+  .board .empty-state { grid-row: span 14; }
+  .card.drop-target { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg-btn { min-height: 44px; padding: 0.4rem 0.95rem; border: none; background: var(--card); color: var(--ink); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.82rem; }
+  .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
+  .seg-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
   .tabs { max-width: 1560px; margin: 0 auto; padding: 0.5rem 1.5rem 0.2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .tab { min-height: 44px; padding: 0.4rem 0.95rem; display: inline-flex; align-items: center; gap: 0.55rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; color: var(--ink); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
   .tab .n { font-size: 0.78rem; background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 0.5rem; }
@@ -245,13 +251,17 @@
 
 <div class="toolbar">
   <input type="search" class="search" id="searchInput" placeholder="Search by client…" aria-label="Search orders">
+  <div class="seg" role="group" aria-label="Sort order">
+    <button type="button" class="seg-btn" data-sort="deadline" aria-pressed="true">Nearest delivery</button>
+    <button type="button" class="seg-btn" data-sort="manual" aria-pressed="false">My order</button>
+  </div>
   <button class="btn-add" id="addBtn">+ New order</button>
 </div>
 <nav class="tabs" id="tabs" aria-label="Filter by status"></nav>
 <div class="legend">
   <span><span class="dot red"></span>Delivery within 3 days or overdue</span>
   <span><span class="dot orange"></span>Production within 3 days or overdue</span>
-  <span>Drag a card onto a status tab above to change its status.</span>
+  <span>Drag a card onto a status tab to change its status, or onto another card to reorder.</span>
   <a href="https://frostline-order-intake.vercel.app/" target="_blank" rel="noopener">Intake form ↗</a>
   <a href="https://frostline-tracker-htz1.vercel.app/" target="_blank" rel="noopener">Production tracker ↗</a>
 </div>
@@ -398,6 +408,11 @@
   let editingId = null, pendingDeleteId = null, lastFocus = null;
   let pendingThumb = null, thumbTouched = false;
   let activeFilter = '';
+  let sortMode = 'deadline', dragId = null;
+  const SORT_KEY = 'frostline-sortmode-v1';
+  const ROW = 8, GAP = 18;                     // masonry: grid row height + gap between cards (px)
+  const ro = new ResizeObserver(entries => entries.forEach(en => setSpan(en.target)));
+  function setSpan(c) { c.style.gridRowEnd = 'span ' + Math.ceil((c.offsetHeight + GAP) / ROW); }
   const SETTINGS_ID = '__settings';           // lives in the orders collection so no extra Firestore rule is needed
   const CLOTH_KEY = 'frostline-cloth-types-v1';
   const DEFAULT_CLOTH = ['Dri-Fit', 'Microfiber', 'Polyester', 'Cotton', 'Mesh', 'Lycra'];
@@ -441,6 +456,7 @@
   }
   function bootLocal() {
     try { const r = localStorage.getItem(CLOTH_KEY); if (r) clothTypes = JSON.parse(r); } catch (e) {}
+    try { const m = localStorage.getItem(SORT_KEY); if (m === 'manual' || m === 'deadline') sortMode = m; } catch (e) {}
     orders = loadLocal();
     if (!orders.length) {
       orders = seedRows.map((r, i) => ({ id: 'seed' + i, ...r, updatedAt: new Date().toISOString() }));
@@ -459,6 +475,7 @@
         const all = qs.docs.map(d => ({ id: d.id, ...d.data() }));
         const s = all.find(x => x.id === SETTINGS_ID);
         if (s && Array.isArray(s.clothTypes)) clothTypes = s.clothTypes;
+        if (s && (s.sortMode === 'manual' || s.sortMode === 'deadline')) sortMode = s.sortMode;
         orders = all.filter(x => x.id !== SETTINGS_ID);
         renderAll();
       },
@@ -517,7 +534,7 @@
   function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
   // ---------- render ----------
-  function renderAll() { renderKpis(); renderTabs(); renderBoard(); renderClothUI(); }
+  function renderAll() { renderKpis(); renderTabs(); renderBoard(); renderClothUI(); renderSeg(); }
   function renderClothUI() {
     const list = clothList();
     $('clothList').innerHTML = list.map(c => `<option value="${escapeHtml(c)}">`).join('');
@@ -530,6 +547,41 @@
       el.querySelector('button').addEventListener('click', () => setClothTypes(clothList().filter(x => x !== c)));
       chips.appendChild(el);
     });
+  }
+  function renderSeg() { document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sortMode))); }
+  async function setSortMode(mode) {
+    sortMode = mode; renderAll();
+    if (liveMode) {
+      try { await setDoc(doc(db, ORDERS_COLLECTION, SETTINGS_ID), { sortMode: mode, updatedAt: new Date().toISOString() }, { merge: true }); }
+      catch (e) { console.error('Sort mode save failed', e); }
+    } else { try { localStorage.setItem(SORT_KEY, mode); } catch (e) {} }
+  }
+  async function setOrders(pairs) {
+    if (liveMode) {
+      await Promise.all(pairs.map(([id, n]) => setDoc(doc(db, ORDERS_COLLECTION, id), { order: n }, { merge: true }).catch(e => console.error('Reorder failed', e))));
+    } else {
+      const m = new Map(pairs);
+      orders = orders.map(o => m.has(o.id) ? { ...o, order: m.get(o.id) } : o);
+      saveLocal(orders);
+    }
+  }
+  const dlKey = o => { const d = daysUntil(deliveryOf(o)); return d === null ? 1e6 : d; };
+  const prodKey = o => { const d = daysUntil(o.productionDate); return d === null ? 1e6 : d; };
+  const byRecent = (a, b) => (a.updatedAt < b.updatedAt ? 1 : -1);
+  const byDeadline = (a, b) => dlKey(a) - dlKey(b) || prodKey(a) - prodKey(b) || byRecent(a, b);
+  const byManual = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || byDeadline(a, b);
+  const sorterFor = done => sortMode === 'manual' ? byManual : (done ? byRecent : byDeadline);
+  async function reorder(srcId, beforeId) {
+    const src = orders.find(x => x.id === srcId);
+    if (!src || srcId === beforeId) return;
+    const done = !!src.completed;
+    const list = orders.filter(x => !!x.completed === done).sort(sorterFor(done));
+    list.splice(list.findIndex(x => x.id === srcId), 1);
+    let to = beforeId ? list.findIndex(x => x.id === beforeId) : list.length;
+    if (to < 0) to = list.length;
+    list.splice(to, 0, src);
+    await setOrders(list.map((o, i) => [o.id, i * 10]).filter(([id, n]) => (orders.find(x => x.id === id) || {}).order !== n));
+    await setSortMode('manual');
   }
   async function setClothTypes(list) {
     clothTypes = list; renderClothUI();
@@ -682,8 +734,11 @@
     card.addEventListener('keydown', e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(o.id); } });
     card.querySelector('.card-del').addEventListener('click', e => { e.stopPropagation(); askDelete(o.id); });
     card.querySelector('.move').addEventListener('change', e => moveTo(o.id, e.target.value));
-    card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', o.id); e.dataTransfer.effectAllowed = 'move'; card.classList.add('dragging'); });
-    card.addEventListener('dragend', () => { card.classList.remove('dragging'); document.querySelectorAll('.drop-over').forEach(c => c.classList.remove('drop-over')); });
+    card.addEventListener('dragstart', e => { dragId = o.id; e.dataTransfer.setData('text/plain', o.id); e.dataTransfer.effectAllowed = 'move'; card.classList.add('dragging'); });
+    card.addEventListener('dragend', () => { dragId = null; card.classList.remove('dragging'); document.querySelectorAll('.drop-over, .drop-target').forEach(c => c.classList.remove('drop-over', 'drop-target')); });
+    card.addEventListener('dragover', e => { if (!dragId || dragId === o.id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; card.classList.add('drop-target'); });
+    card.addEventListener('dragleave', e => { if (!card.contains(e.relatedTarget)) card.classList.remove('drop-target'); });
+    card.addEventListener('drop', e => { if (!dragId) return; e.preventDefault(); e.stopPropagation(); card.classList.remove('drop-target'); reorder(e.dataTransfer.getData('text/plain'), o.id); });
     return card;
   }
 
@@ -723,14 +778,14 @@
       if (q && !(o.client || '').toLowerCase().includes(q)) return false;
       return true;
     });
+    ro.disconnect();
     board.innerHTML = '';
     if (!filtered.length) {
       board.innerHTML = '<div class="empty-state"><div class="display">No orders here</div><div>Pick another tab, clear the search, or add a new order.</div></div>';
       return;
     }
-    const byUrgency = (a, b) => sortKey(a) - sortKey(b) || (a.updatedAt < b.updatedAt ? 1 : -1);
-    const byRecent = (a, b) => a.updatedAt < b.updatedAt ? 1 : -1;
-    filtered.sort(sf === 'completed' ? byRecent : byUrgency).forEach(o => board.appendChild(buildCard(o)));
+    filtered.sort(sorterFor(sf === 'completed')).forEach(o => board.appendChild(buildCard(o)));
+    board.querySelectorAll('.card').forEach(c => { setSpan(c); ro.observe(c); });
   }
 
   // ---------- order item rows ----------
@@ -948,6 +1003,10 @@
     const t = (e.clipboardData || window.clipboardData).getData('text/plain');
     document.execCommand('insertText', false, t);
   });
+
+  document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => setSortMode(b.dataset.sort)));
+  board.addEventListener('dragover', e => { if (dragId && e.target === board) e.preventDefault(); });
+  board.addEventListener('drop', e => { if (dragId && e.target === board) { e.preventDefault(); reorder(e.dataTransfer.getData('text/plain'), null); } });
 
   init();
 </script>
