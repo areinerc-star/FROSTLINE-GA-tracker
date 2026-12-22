@@ -174,6 +174,21 @@
   .seg-btn { min-height: 44px; padding: 0.4rem 0.95rem; border: none; background: var(--card); color: var(--ink); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.82rem; }
   .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
   .seg-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .status-tag.s-pickup { background: #1E7B3A; border-color: #1E7B3A; color: #fff; }
+  .status-tag.s-payment { border-style: dashed; }
+  .card.pickup { background: #EAF6EE; border-color: #B7DEC2; border-left-color: #1E7B3A; }
+  .card.payment { border-left-color: var(--ink); }
+  .tab[data-key="pickup"] { background: #EAF6EE; border-color: #7CC28F; color: #14602B; }
+  .tab[data-key="pickup"] .n { background: #fff; color: #14602B; }
+  .tab[data-key="pickup"][aria-pressed="true"] { background: #1E7B3A; border-color: #1E7B3A; color: #fff; }
+  .tab[data-key="pickup"][aria-pressed="true"] .n { background: #fff; color: #1E7B3A; }
+  .legend .dot.green { background: #EAF6EE; border: 2px solid #1E7B3A; }
+  .group { max-width: 1560px; margin: 0 auto; padding: 0.6rem 1.5rem 0; }
+  .group[hidden] { display: none; }
+  .group-title { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; margin: 0; padding-bottom: 0.5rem; border-bottom: 2px solid var(--ink); }
+  .group-n { font-size: 0.85rem; background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 0.6rem; }
+  .group-pickup .group-title { color: #1E7B3A; border-bottom-color: #1E7B3A; }
+  .group .board { max-width: none; margin: 0; padding: 0.9rem 0 1.5rem; }
   .tabs { max-width: 1560px; margin: 0 auto; padding: 0.5rem 1.5rem 0.2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .tab { min-height: 44px; padding: 0.4rem 0.95rem; display: inline-flex; align-items: center; gap: 0.55rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; color: var(--ink); cursor: pointer; font-family: "Antonio", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
   .tab .n { font-size: 0.78rem; background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 0.5rem; }
@@ -261,12 +276,21 @@
 <div class="legend">
   <span><span class="dot red"></span>Delivery within 3 days or overdue</span>
   <span><span class="dot orange"></span>Production within 3 days or overdue</span>
+  <span><span class="dot green"></span>Ready for pick up — deadline waived</span>
   <span>Drag a card onto a status tab to change its status, or onto another card to reorder.</span>
   <a href="https://frostline-order-intake.vercel.app/" target="_blank" rel="noopener">Intake form ↗</a>
   <a href="https://frostline-tracker-htz1.vercel.app/" target="_blank" rel="noopener">Production tracker ↗</a>
 </div>
 
 <main class="board" id="board"></main>
+<section class="group group-pickup" id="groupPickup" hidden aria-labelledby="gpTitle">
+  <h2 class="group-title display" id="gpTitle">Ready for pick up <span class="group-n">0</span></h2>
+  <div class="board" id="boardPickup"></div>
+</section>
+<section class="group group-payment" id="groupPayment" hidden aria-labelledby="gyTitle">
+  <h2 class="group-title display" id="gyTitle">For payment completion <span class="group-n">0</span></h2>
+  <div class="board" id="boardPayment"></div>
+</section>
 <footer id="footerNote">Loading…</footer>
 
 <div class="overlay" id="overlay">
@@ -298,7 +322,12 @@
         <option value="proposing">Proposing Design</option>
         <option value="mockup">For Mock Up</option>
         <option value="revise">Request Revision</option>
+        <option value="layout">For Layout</option>
         <option value="production">For Production</option>
+        <option value="printing">Printing</option>
+        <option value="sewing">Sewing</option>
+        <option value="pickup">Ready for Pick Up</option>
+        <option value="payment">For Payment Completion</option>
       </select>
     </div>
 
@@ -390,9 +419,10 @@
 
   const STATUS_LABELS = {
     new_client: 'New Client', proposing: 'Proposing Design', mockup: 'For Mock Up',
-    revise: 'Request Revision', production: 'For Production'
+    revise: 'Request Revision', layout: 'For Layout', production: 'For Production',
+    printing: 'Printing', sewing: 'Sewing', pickup: 'Ready for Pick Up', payment: 'For Payment Completion'
   };
-  const STATUS_ORDER = ['new_client', 'proposing', 'mockup', 'revise', 'production'];
+  const STATUS_ORDER = ['new_client', 'proposing', 'mockup', 'revise', 'layout', 'production', 'printing', 'sewing', 'pickup', 'payment'];
   const LOCAL_KEY = 'frostline-lineup-fallback-v1';
 
   function getStatuses(o) { return Array.isArray(o.statuses) ? o.statuses : (o.status ? [o.status] : []); }
@@ -423,6 +453,7 @@
   const banner = $('syncBanner'), board = $('board'), kpis = $('kpis'), footerNote = $('footerNote');
   const searchInput = $('searchInput'), tabsEl = $('tabs'), overlay = $('overlay');
   const confirmOverlay = $('confirmOverlay'), deleteBtn = $('deleteBtn'), addBtn = $('addBtn');
+  const boardPickup = $('boardPickup'), boardPayment = $('boardPayment'), groupPickup = $('groupPickup'), groupPayment = $('groupPayment');
 
   function showBanner(text, warn) { banner.textContent = text; banner.classList.add('show'); banner.classList.toggle('warn', !!warn); }
   function loadLocal() { try { const r = localStorage.getItem(LOCAL_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
@@ -522,7 +553,7 @@
   }
   function rel(d) { return d < 0 ? `${-d}d overdue` : d === 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d}d`; }
   function urgency(o) {
-    if (o.completed) return { delivery: false, production: false, dd: null, pd: null };
+    if (o.completed || primaryStatus(o) === 'pickup') return { delivery: false, production: false, dd: null, pd: null };   // deadline waived once ready for pick up
     const dd = daysUntil(deliveryOf(o)), pd = daysUntil(o.productionDate);
     return { delivery: dd !== null && dd <= NEAR_DAYS, production: pd !== null && pd <= NEAR_DAYS, dd, pd };
   }
@@ -565,8 +596,8 @@
       saveLocal(orders);
     }
   }
-  const dlKey = o => { const d = daysUntil(deliveryOf(o)); return d === null ? 1e6 : d; };
-  const prodKey = o => { const d = daysUntil(o.productionDate); return d === null ? 1e6 : d; };
+  const dlKey = o => { if (primaryStatus(o) === 'pickup') return 1e6; const d = daysUntil(deliveryOf(o)); return d === null ? 1e6 : d; };
+  const prodKey = o => { if (primaryStatus(o) === 'pickup') return 1e6; const d = daysUntil(o.productionDate); return d === null ? 1e6 : d; };
   const byRecent = (a, b) => (a.updatedAt < b.updatedAt ? 1 : -1);
   const byDeadline = (a, b) => dlKey(a) - dlKey(b) || prodKey(a) - prodKey(b) || byRecent(a, b);
   const byManual = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || byDeadline(a, b);
@@ -682,7 +713,8 @@
   function buildCard(o) {
     const u = urgency(o);
     const card = document.createElement('article');
-    card.className = 'card' + (o.completed ? ' done' : u.delivery ? ' urgent-delivery' : u.production ? ' urgent-production' : '');
+    const ps = primaryStatus(o);
+    card.className = 'card' + (o.completed ? ' done' : ps === 'pickup' ? ' pickup' : u.delivery ? ' urgent-delivery' : u.production ? ' urgent-production' : '') + (!o.completed && ps === 'payment' ? ' payment' : '');
     card.draggable = true;
     card.tabIndex = 0;
     card.setAttribute('aria-label', `Edit ${o.client}`);
@@ -779,13 +811,20 @@
       return true;
     });
     ro.disconnect();
-    board.innerHTML = '';
+    board.innerHTML = ''; boardPickup.innerHTML = ''; boardPayment.innerHTML = '';
+    groupPickup.hidden = groupPayment.hidden = true;
     if (!filtered.length) {
       board.innerHTML = '<div class="empty-state"><div class="display">No orders here</div><div>Pick another tab, clear the search, or add a new order.</div></div>';
       return;
     }
-    filtered.sort(sorterFor(sf === 'completed')).forEach(o => board.appendChild(buildCard(o)));
-    board.querySelectorAll('.card').forEach(c => { setSpan(c); ro.observe(c); });
+    // In the "All" view, ready-for-pick-up and payment orders drop into their own groups below the board.
+    const SEP = { pickup: [groupPickup, boardPickup], payment: [groupPayment, boardPayment] };
+    filtered.sort(sorterFor(sf === 'completed')).forEach(o => {
+      const k = (sf === '' && !o.completed) ? primaryStatus(o) : null;
+      (k && SEP[k] ? SEP[k][1] : board).appendChild(buildCard(o));
+    });
+    Object.values(SEP).forEach(([wrap, grid]) => { wrap.hidden = !grid.children.length; wrap.querySelector('.group-n').textContent = grid.children.length; });
+    document.querySelectorAll('.card').forEach(c => { setSpan(c); ro.observe(c); });
   }
 
   // ---------- order item rows ----------
@@ -1005,8 +1044,10 @@
   });
 
   document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => setSortMode(b.dataset.sort)));
-  board.addEventListener('dragover', e => { if (dragId && e.target === board) e.preventDefault(); });
-  board.addEventListener('drop', e => { if (dragId && e.target === board) { e.preventDefault(); reorder(e.dataTransfer.getData('text/plain'), null); } });
+  [board, boardPickup, boardPayment].forEach(g => {
+    g.addEventListener('dragover', e => { if (dragId && e.target === g) e.preventDefault(); });
+    g.addEventListener('drop', e => { if (dragId && e.target === g) { e.preventDefault(); reorder(e.dataTransfer.getData('text/plain'), null); } });
+  });
 
   init();
 </script>
